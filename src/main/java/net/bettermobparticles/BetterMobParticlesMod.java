@@ -7,7 +7,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
+import net.bettermobparticles.compat.Compat;
 import net.bettermobparticles.config.BetterMobParticlesConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,7 +49,7 @@ public class BetterMobParticlesMod implements ModInitializer {
 	 * values.)
 	 */
 	public static final SimpleParticleType BLOOD = Registry.register(
-			BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "blood"), FabricParticleTypes.simple());
+			BuiltInRegistries.PARTICLE_TYPE, Compat.id(MOD_ID, "blood"), FabricParticleTypes.simple());
 
 	/**
 	 * What a mob throws off when it is wounded. Everything not in one of these tags bleeds red.
@@ -70,10 +70,10 @@ public class BetterMobParticlesMod implements ModInitializer {
 
 	/** Weapons and tools that draw blood outright; anything else only sometimes does. */
 	public static final TagKey<Item> DRAWS_BLOOD = TagKey.create(
-			Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "draws_blood"));
+			Registries.ITEM, Compat.id(MOD_ID, "draws_blood"));
 
 	private static TagKey<EntityType<?>> entityTag(String name) {
-		return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, name));
+		return TagKey.create(Registries.ENTITY_TYPE, Compat.id(MOD_ID, name));
 	}
 
 	private static final Set<String> LOGGED_ONCE = ConcurrentHashMap.newKeySet();

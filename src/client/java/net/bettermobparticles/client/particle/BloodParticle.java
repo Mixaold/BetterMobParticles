@@ -3,7 +3,12 @@ package net.bettermobparticles.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
+//? if >=26.2 {
 import net.minecraft.client.particle.SingleQuadParticle;
+//? } else {
+/*import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
+*///? }
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,12 +26,21 @@ import net.bettermobparticles.config.BetterMobParticlesConfig;
  * The thing that genuinely cannot be done is sampling an ENTITY's texture for the particle -
  * entity textures never reach that atlas, and {@code ParticleRenderType} is a closed set.
  */
+//? if >=26.2 {
 public class BloodParticle extends SingleQuadParticle {
+//? } else {
+/*public class BloodParticle extends TextureSheetParticle {
+*///? }
 	/** Fraction of the lifetime spent fading out at the end. */
 	private static final float FADE_FRACTION = 0.35F;
 
 	private BloodParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, SpriteSet sprites) {
+		//? if >=26.2 {
 		super(level, x, y, z, sprites.get(level.getRandom()));
+		//? } else {
+		/*super(level, x, y, z);
+		this.pickSprite(sprites);
+		*///? }
 
 		// Velocity is taken exactly as given: the server aimed this spray along the wound's
 		// direction, and Particle's own velocity constructor would randomise that away.
@@ -52,10 +66,17 @@ public class BloodParticle extends SingleQuadParticle {
 		this.lifetime = configured + this.random.nextInt(Math.max(1, configured / 4));
 	}
 
+	//? if >=26.2 {
 	@Override
 	public SingleQuadParticle.Layer getLayer() {
 		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
+	//? } else {
+	/*@Override
+	public ParticleRenderType getRenderType() {
+		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+	}
+	*///? }
 
 	@Override
 	public void tick() {
