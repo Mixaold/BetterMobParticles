@@ -128,12 +128,20 @@ public class BloodParticle extends SingleQuadParticle {
 			this.sprites = sprites;
 		}
 
+		// ParticleProvider.createParticle() gained a trailing RandomSource parameter starting with
+		// the 1.21.10 node (verified via javap - 1.21.1-1.21.8 have the 8-arg overload, 1.21.10
+		// and 1.21.11 the 9-arg one with RandomSource; matches 26.2). Neither branch needs it -
+		// BloodParticle already draws its own randomness from Particle's own this.random - so it's
+		// only present or absent here to satisfy the interface.
 		@Override
 		public Particle createParticle(
 				SimpleParticleType options, ClientLevel level,
 				double x, double y, double z,
-				double xa, double ya, double za,
-				RandomSource random) {
+				double xa, double ya, double za
+				//? if >=1.21.10 {
+				, RandomSource random
+				//? }
+				) {
 			return new BloodParticle(level, x, y, z, xa, ya, za, this.sprites);
 		}
 	}

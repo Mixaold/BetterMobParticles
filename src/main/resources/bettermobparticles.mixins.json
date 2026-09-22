@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "net.bettermobparticles.mixin",
+	"compatibilityLevel": "${compat_level}",
+	"mixins": [${mixin_list}],
+	"client": [],
+	"server": [],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

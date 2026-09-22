@@ -100,10 +100,17 @@ tasks.processResources {
         "loader" to fabricLoader,
         // Compiled against the LOWEST Fabric API in this node's range (see stonecutter.properties.toml
         // comments / dependency-table.md); the +mc suffix isn't part of the fabric.mod.json constraint.
-        "fabric_api_min" to fabricApi.substringBefore("+")
+        "fabric_api_min" to fabricApi.substringBefore("+"),
+        "compat_level" to if (javaRelease >= 25) "JAVA_25" else "JAVA_21",
+        // Only the 1.21.1 node (MC 1.21-1.21.1) carries a mixin: Fabric API never shipped
+        // ServerLivingEntityEvents.AFTER_DAMAGE for those versions (verified via javap - see
+        // docs/port-notes.md), so LivingEntityDamageMixin reproduces it. Every other node's
+        // mixins.json ships with an empty "mixins" array (a normal, inert config).
+        "mixin_list" to if (sc.current.version == "1.21.1") "\"LivingEntityDamageMixin\"" else ""
     )
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
+    filesMatching("*.mixins.json") { expand(props) }
 }
 
 tasks.jar {
