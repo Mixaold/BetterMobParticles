@@ -46,6 +46,12 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:$fabricLoader")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
 
+    // WoundParticles.java uses org.jspecify.annotations.Nullable. On 26.2 and the 1.21.11 node it
+    // happened to be present transitively; the 1.21.10 node's compile classpath lacks it (a real
+    // "cannot find symbol" from the compiler, not a guess), so it's declared explicitly here for
+    // every node rather than only where it happened to already resolve.
+    compileOnly("org.jspecify:jspecify:1.0.1")
+
     // Draws the settings screen. Required at runtime: without it there is no screen to open.
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:$clothConfig") {
         exclude(group = "net.fabricmc.fabric-api")

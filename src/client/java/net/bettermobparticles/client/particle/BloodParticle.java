@@ -3,7 +3,7 @@ package net.bettermobparticles.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-//? if >=26.2 {
+//? if >=1.21.10 {
 import net.minecraft.client.particle.SingleQuadParticle;
 //? } else {
 /*import net.minecraft.client.particle.ParticleRenderType;
@@ -26,7 +26,7 @@ import net.bettermobparticles.config.BetterMobParticlesConfig;
  * The thing that genuinely cannot be done is sampling an ENTITY's texture for the particle -
  * entity textures never reach that atlas, and {@code ParticleRenderType} is a closed set.
  */
-//? if >=26.2 {
+//? if >=1.21.10 {
 public class BloodParticle extends SingleQuadParticle {
 //? } else {
 /*public class BloodParticle extends TextureSheetParticle {
@@ -35,7 +35,7 @@ public class BloodParticle extends SingleQuadParticle {
 	private static final float FADE_FRACTION = 0.35F;
 
 	private BloodParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, SpriteSet sprites) {
-		//? if >=26.2 {
+		//? if >=1.21.10 {
 		super(level, x, y, z, sprites.get(level.getRandom()));
 		//? } else {
 		/*super(level, x, y, z);
@@ -66,7 +66,7 @@ public class BloodParticle extends SingleQuadParticle {
 		this.lifetime = configured + this.random.nextInt(Math.max(1, configured / 4));
 	}
 
-	//? if >=26.2 {
+	//? if >=1.21.10 {
 	@Override
 	public SingleQuadParticle.Layer getLayer() {
 		return SingleQuadParticle.Layer.TRANSLUCENT;

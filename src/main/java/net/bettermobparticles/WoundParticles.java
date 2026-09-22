@@ -8,6 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.bettermobparticles.compat.Compat;
 import net.bettermobparticles.config.BetterMobParticlesConfig;
 import org.jspecify.annotations.Nullable;
 
@@ -62,12 +63,32 @@ public final class WoundParticles {
 	// charge's actual attack - that one is sized and paced for a dramatic single burst, and looks
 	// oversized and out of place fired repeatedly as wound debris.
 	private static final Effect AIR = new Effect(ParticleTypes.SMALL_GUST, 0.6, 0.6F, 0.8F, true);
+	// Version gap (docs/port-notes.md): Blocks.SULFUR does not exist before 26.2 (verified via
+	// javap - absent on every 1.21.1-1.21.11 node's Blocks class) because the sulfur_cube mob it
+	// is themed after does not exist yet either, so this branch is unreachable through the
+	// built-in bleeds_sulfur tag pre-26.2. A datapack COULD still route an existing 1.21.x mob
+	// into bleeds_sulfur, so the effect stays wired up rather than deleted, with a yellow-powder
+	// stand-in texture until the real block exists.
+	//? if >=26.2 {
 	private static final Effect SULFUR = new Effect(
 			new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SULFUR.defaultBlockState()), 0.55, 1.0F);
+	//? } else {
+	/*private static final Effect SULFUR = new Effect(
+			new BlockParticleOption(ParticleTypes.BLOCK, Blocks.YELLOW_CONCRETE_POWDER.defaultBlockState()), 0.55, 1.0F);
+	*///? }
 	// Creaking: a walking, grey-barked construct - its own heart block's texture reads as the
 	// closest vanilla match for "wood, but the color of this specific mob".
+	// Version gap (docs/port-notes.md): Blocks.CREAKING_HEART does not exist on the 1.21.1 node
+	// (verified via javap - present from 1.21.3 onward). Same reasoning as SULFUR above: the
+	// creaking mob doesn't exist on 1.21.1 either, so this is unreachable through the built-in
+	// tag there, but a datapack could still reach it - dark oak log stands in until 1.21.3.
+	//? if >=1.21.3 {
 	private static final Effect WOOD = new Effect(
 			new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CREAKING_HEART.defaultBlockState()), 0.55, 0.8F);
+	//? } else {
+	/*private static final Effect WOOD = new Effect(
+			new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DARK_OAK_LOG.defaultBlockState()), 0.55, 0.8F);
+	*///? }
 
 	/**
 	 * @param spray direction the debris should be thrown in, normally back out along whatever hit
@@ -149,37 +170,39 @@ public final class WoundParticles {
 	}
 
 	private static @Nullable Effect effectFor(LivingEntity target) {
-		if (target.is(BetterMobParticlesMod.DOES_NOT_BLEED)) {
+		// Compat.isType(...) rather than target.is(tag) directly: see Compat.isType's javadoc -
+		// which of Entity.is(TagKey) / EntityType.is(TagKey) compiles is version-dependent.
+		if (Compat.isType(target, BetterMobParticlesMod.DOES_NOT_BLEED)) {
 			return null;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_FIRE)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_FIRE)) {
 			return FIRE;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_BONE)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_BONE)) {
 			return BONE;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_SLIME)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_SLIME)) {
 			return SLIME;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_METAL)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_METAL)) {
 			return METAL;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_COPPER)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_COPPER)) {
 			return COPPER;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_SNOW)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_SNOW)) {
 			return SNOW;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_WHITE)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_WHITE)) {
 			return WHITE;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_AIR)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_AIR)) {
 			return AIR;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_SULFUR)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_SULFUR)) {
 			return SULFUR;
 		}
-		if (target.is(BetterMobParticlesMod.BLEEDS_WOOD)) {
+		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_WOOD)) {
 			return WOOD;
 		}
 		return BLOOD;
