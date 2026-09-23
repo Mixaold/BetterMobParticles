@@ -11,12 +11,19 @@ individually and together. This document is the record required by
 |---|---|---|---|---|---|
 | `1.21.1` | `>=1.21 <=1.21.1` | `0.102.0+1.21` | `15.0.140` | `11.0.4` | 21 |
 | `1.21.3` | `>=1.21.2 <=1.21.3` | `0.106.1+1.21.2` | `16.0.143` | `12.0.1` | 21 |
-| `1.21.4` | `~1.21.4` | `0.119.4+1.21.4` | `17.0.144` | `13.0.4` | 21 |
-| `1.21.5` | `~1.21.5` | `0.128.2+1.21.5` | `18.0.145` | `14.0.2` | 21 |
+| `1.21.4` | `1.21.4` (exact) | `0.119.4+1.21.4` | `17.0.144` | `13.0.4` | 21 |
+| `1.21.5` | `1.21.5` (exact) | `0.128.2+1.21.5` | `18.0.145` | `14.0.2` | 21 |
 | `1.21.8` | `>=1.21.6 <=1.21.8` | `0.128.2+1.21.6` | `19.0.147` | `15.0.2` | 21 |
 | `1.21.10` | `>=1.21.9 <=1.21.10` | `0.134.1+1.21.9` | `20.0.149` | `16.0.1` | 21 |
 | `1.21.11` | `~1.21.11` | `0.141.6+1.21.11` | `21.11.153` | `17.0.0` | 21 |
-| `26.2` (vcsVersion / active) | `~26.2` | `0.161.0+26.2` | `26.2.155` | `20.0.2` | 25 |
+| `26.2` (vcsVersion / active) | `~26.2` | `0.158.0+26.2` | `26.2.155` | `20.0.2` | 25 |
+
+Review 1 (`docs/review-1.md`) changed three things in this table: `1.21.4`/`1.21.5` were `~1.21.4`/
+`~1.21.5`, which Fabric Loader reads as `>=1.21.x <1.22` (it would have loaded those jars on
+1.21.9-1.21.11, where they crash - checked with fabric-loader 0.19.3's own `VersionPredicate`);
+`~1.21.11` and `~26.2` only match their own version and stay. `26.2` is built against
+`0.158.0+26.2` again - the Fabric API the original 26.2 release was built against - so its
+declared floor is `>=0.158.0` (was `>=0.161.0`; the original declared `"*"`).
 
 Cloth Config / Mod Menu versions have no `+fabric` suffix in the real Maven coordinate (confirmed
 against `maven.shedaniel.me`/`maven.terraformersmc.com` metadata directly — `dependency-table.md`'s
@@ -31,11 +38,15 @@ Jar naming (`versions/<node>/build/libs/`), all produced by the same build:
 ## Milestone A
 
 The `26.2` node's jar entries match `MINECRAFT - TestRig\baseline\26.2\bettermobparticles.entries.txt`
-exactly except for three added files, all required by the port and behavior-neutral on 26.2:
-`net/bettermobparticles/compat/Compat.class`, `net/bettermobparticles/client/compat/ClientCompat.class`,
-and `bettermobparticles.mixins.json` (ships with an empty `"mixins": []` array on every node except
-`1.21.1` — see the mixin gap below — so it is a no-op resource on 26.2). Verified with `jar tf` +
-`Compare-Object`; MANIFEST.MF was not diffed (expected to differ, allowed by the playbook).
+exactly except for two added classes, both required by the port and behavior-neutral on 26.2:
+`net/bettermobparticles/compat/Compat.class` and `net/bettermobparticles/client/compat/ClientCompat.class`.
+(Until review 1 a third one, an empty `bettermobparticles.mixins.json`, shipped on every node; the
+mixin config and the `"mixins"` key of `fabric.mod.json` now exist only in the `1.21.1` jar.)
+Review 1 re-checked this with `javap -p -c` on every baseline class: the only bytecode differences are
+`Identifier.fromNamespaceAndPath` -> `Compat.id` (same call inside), `LivingEntity.is(TagKey)` ->
+`Compat.isType` (same call inside), `ParticleProviderRegistry.getInstance().register` ->
+`ClientCompat.registerBloodParticle` (same call inside), and `spawnWound` private -> public.
+`fabric.mod.json` differs from the baseline only in `"fabric-api": ">=0.158.0"` (baseline `"*"`).
 
 ## Version conditions / compat helpers
 
@@ -54,53 +65,81 @@ None were guessed from training-data memory of post-1.21.6/26.x APIs, per the pl
 | 5 | `src/client/java/net/bettermobparticles/client/particle/BloodParticle.java:131-144` (`Provider.createParticle`) | `ParticleProvider<T>.createParticle(...)` gained a trailing `RandomSource random` parameter | Same `1.21.8`/`1.21.10` boundary as #4 (8-arg overload on `1.21.1`-`1.21.8`, 9-arg with `RandomSource` on `1.21.10`/`1.21.11`/`26.2`) | `javap -p net.minecraft.client.particle.ParticleProvider` against all 7 obfuscated nodes |
 | 6 | `src/main/java/net/bettermobparticles/WoundParticles.java:72-78` (`SULFUR` effect constant) | `net.minecraft.world.level.block.Blocks.SULFUR` does not exist pre-26.2 | `>=26.2` uses `Blocks.SULFUR`; `<26.2` substitutes `Blocks.YELLOW_CONCRETE_POWDER` (see Version gaps) | `javap -p net.minecraft.world.level.block.Blocks \| grep SULFUR` against all 7 obfuscated nodes — absent everywhere; `YELLOW_CONCRETE_POWDER` confirmed present on `1.21.1` |
 | 7 | `src/main/java/net/bettermobparticles/WoundParticles.java:81-91` (`WOOD` effect constant) | `net.minecraft.world.level.block.Blocks.CREAKING_HEART` does not exist on the `1.21.1` node | `>=1.21.3` uses `Blocks.CREAKING_HEART`; `1.21.1` substitutes `Blocks.DARK_OAK_LOG` (see Version gaps) | `javap -p net.minecraft.world.level.block.Blocks` against all 7 obfuscated nodes — absent only on `1.21.1`, present `1.21.3` onward |
-| 8 | `src/main/java/net/bettermobparticles/BetterMobParticlesMod.java:100-108` (`AFTER_DAMAGE` registration) | `net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE` does not exist in any Fabric API build ever published for Minecraft 1.21/1.21.1 | `>=1.21.2` registers the Fabric API event as before; `1.21.1` node skips it (mixin fallback instead — see Version gaps) | Extracted `fabric-entity-events-v1-*.jar` from every fabric-api coordinate 1.21-1.21.11 and ran `javap -p net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents` — `AFTER_DAMAGE` field absent from `0.102.0+1.21`, `0.116.12+1.21.1` and `0.116.17+1.21.1` (the newest ever published for 1.21.1), present from `0.106.1+1.21.2` onward |
+| 8 | `src/main/java/net/bettermobparticles/BetterMobParticlesMod.java:96-108` (`AFTER_DAMAGE` registration) | `net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE` does not exist in `0.102.0+1.21`, the Fabric API floor this node is compiled against and declares (the only Fabric API for MC 1.21 proper; it declares `minecraft >=1.21- <1.21.1-`) | `>=1.21.2` registers the Fabric API event as before; `1.21.1` node skips it (mixin instead — see below) | `javap -p ServerLivingEntityEvents` on the nested `fabric-entity-events-v1` jar: field absent in `0.102.0+1.21`, **present** in `0.116.12+1.21.1` / `0.116.17+1.21.1` (module 1.8.0, declares `minecraft >=1.21- <1.21.2-`) and in `0.106.1+1.21.2` onward. (The original port notes said it was absent from the 0.116.x builds too - that was wrong; review 1.) |
 | 9 | `src/main/java/net/bettermobparticles/BetterMobParticlesMod.java:123-125` (`spawnWound` visibility) | Changed `private static` → `public static` so `LivingEntityDamageMixin` (different package, `1.21.1` node only) can call it | All nodes (visibility-only change, no behavior difference) | Compiles identically everywhere; not a version condition, listed here because it exists only to support #10 |
-| 10 | `src/main/java/net/bettermobparticles/mixin/LivingEntityDamageMixin.java` (whole file, `<1.21.2`) | New mixin, active on the `1.21.1` node only — see "The one mixin" below | `<1.21.2` (i.e. only the `1.21.1` node) | See below |
+| 10 | `src/main/java/net/bettermobparticles/mixin/LivingEntityDamageMixin.java` (whole file, `<1.21.2`) + `build.gradle.kts` `hasMixins` (mixin config / `fabric.mod.json` `"mixins"` key only in that jar) | New mixin, active on the `1.21.1` node only — see "The one mixin" below | `<1.21.2` (i.e. only the `1.21.1` node) | See below |
 | 11 | `build.gradle.kts:36-53` (`org.jspecify:jspecify` dependency) | `org.jspecify.annotations.Nullable` (used in `WoundParticles.java:172`) resolved transitively on `26.2` and `1.21.11` but was a real "package does not exist" compile error on `1.21.10` | All nodes now declare `compileOnly("org.jspecify:jspecify:1.0.1")` explicitly instead of relying on transitive luck | Direct `javac` failure on `:1.21.10:compileJava` before the dependency was added |
 
-## The one mixin (`LivingEntityDamageMixin`, `1.21.1` node only)
+## The one mixin (`LivingEntityDamageMixin`, `1.21.1` node only) — rewritten in review 1
 
-This mod otherwise has **zero mixins** (unchanged from the original — confirmed by the parity doc
-and by every other node building without one). The `1.21.1` node is a genuine exception because
-**Fabric API never shipped `ServerLivingEntityEvents.AFTER_DAMAGE` for Minecraft 1.21 or 1.21.1** —
-checked against every Fabric API build ever published for those two Minecraft versions
-(`0.102.0+1.21`, `0.116.12+1.21.1`, `0.116.17+1.21.1`, the latter being the newest release for
-1.21.1 as of this port), none have it. Per the playbook's rule 1 ("nothing gets lost") and rule
-about reporting a genuine Fabric API gap rather than silently narrowing the range, the fix is a
-small mixin reproducing the event's observable effect directly against vanilla, not dropping F1/
-F3/F4/F5 (every non-lethal-hit particle) on this node. `AFTER_DEATH` (the killing-blow path, F2) is
-unaffected — it IS present in `0.102.0+1.21`.
+This mod otherwise has **zero mixins** (unchanged from the original). The `1.21.1` node needs one
+because it is compiled against, and declares, the Fabric API floor `0.102.0+1.21` (the playbook's
+rule: the Fabric API of the lowest MC version in the range), and that build has no
+`ServerLivingEntityEvents.AFTER_DAMAGE`. (`0.116.12/0.116.17+1.21.1` do have it and also run on
+MC 1.21, so the alternative would have been raising this node's Fabric API floor - the playbook says
+not to do that silently. The mixin keeps the floor and loses nothing.) `AFTER_DEATH` (killing blow,
+F2) exists in `0.102.0+1.21` and is registered as on every other node.
 
-`LivingEntityDamageMixin` (`@Mixin(LivingEntity.class)`) injects into `LivingEntity.hurt(DamageSource,
-float)` (confirmed via `javap -p net.minecraft.world.entity.LivingEntity` on the 1.21.1 node:
-`public boolean hurt(DamageSource, float)`, returns whether the hit was applied):
-- `@Inject(method = "hurt", at = @At("HEAD"))` captures `getHealth()` and
-  `isDamageSourceBlocked(source)` (both public on `LivingEntity` in 1.21.1, confirmed via `javap` —
-  `isDamageSourceBlocked` is the same check vanilla's own `hurt()` uses internally, not a guess).
-- `@Inject(method = "hurt", at = @At("RETURN"))` skips entirely if `hurt()` returned `false`
-  (invulnerable/dead/creative/disallowed damage type — nothing happened, no wound to draw), then
-  computes `damageTaken` as the actual health lost (pre-hurt health minus post-hurt health, clamped
-  to ≥0) and calls `BetterMobParticlesMod.spawnWound(...)` with the captured `blocked` flag, wrapped
-  in the same try/catch + `logOnce` pattern as the Fabric-API-driven call sites (preserves F25).
+The mixin is a copy of **Fabric API's own 1.21.1 implementation of AFTER_DAMAGE**
+(`fabric-entity-events-v1` 1.8.0 inside `fabric-api-0.116.17+1.21.1`,
+`net.fabricmc.fabric.mixin.entity.event.LivingEntityMixin#afterDamage`, read with `javap -p -v -c`):
 
-**Verified**: the mixin target method (`hurt(DamageSource, float)`) and both members it reads
-(`getHealth()`, `isDamageSourceBlocked(DamageSource)`) all exist on the 1.21.1 node with the
-expected signatures (`javap -p`), and the `1.21.1` node compiles clean with this mixin included
-(class file present in the built jar, `bettermobparticles.mixins.json`'s `"mixins"` array correctly
-contains `"LivingEntityDamageMixin"` only on that node, empty everywhere else — checked by
-extracting and reading the built jars directly).
+```java
+@Inject(method = "hurt", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD)
+private void bettermobparticles$afterDamage(DamageSource source, float damageTaken,
+        CallbackInfoReturnable<Boolean> cir, float baseDamageTaken, boolean blocked) {
+    if (self.isDeadOrDying()) return;                       // Fabric: if (!isDead())
+    spawnWound(self, source, damageTaken, blocked);          // same args the AFTER_DAMAGE lambda passes
+}
+```
 
-**Not verified (flagged for the rig)**: this mixin's *runtime* behavior. `damageTaken` here is a
-real health-before/after diff (arguably more faithful than Fabric API's own internal working value,
-which is a mid-computation local, but still a different code path than every other node uses) and
-`blocked` comes from `isDamageSourceBlocked` called at `HEAD` rather than wherever vanilla's own
-`hurt()` internally re-derives it — if shield-blocking state could theoretically change between
-`HEAD` and the point vanilla itself checks it within the same call, this could diverge. No Minecraft
-was launched from this session (out of scope per the task); the separate rig should specifically
-exercise F1/F3/F4/F5 on the `1.21.1` node (melee hit, bare-hand hit, shield-blocked hit, arrow hit)
-to confirm parity, since this is the only node whose damage hook does not go through the exact same
-Fabric API code path as the other seven.
+| | Fabric AFTER_DAMAGE on 1.21.1 | this mixin |
+|---|---|---|
+| target | `LivingEntity.damage` (yarn) = `method_5643` | `LivingEntity.hurt` = `method_5643` (remapped by Loom, checked in the built jar) |
+| point | `@At("TAIL")` = the final `ireturn` (offset 868 of 6 returns) | same |
+| early `return false` exits (invulnerable, client side, dead, fire resistance, weaker hit in i-frames) | not reached | not reached |
+| dead/dying after the hit | skipped (AFTER_DEATH covers it) | skipped |
+| `damageTaken` | the `amount` parameter slot at TAIL (after shield=0 / freeze x5 / helmet x0.75, before armor) | same slot |
+| `baseDamageTaken` | first float local (slot 3, `float g = amount` copy of the original) | same |
+| `blocked` | first boolean local (slot 4, vanilla's shield flag) | same |
+| capture | `CAPTURE_FAILHARD` | same; handler descriptor `(class_1282;F;CallbackInfoReturnable;F;Z)V` identical to Fabric's |
+
+Verified with `javap -p -c` on the 1.21.1 node's Mojang-named and intermediary Minecraft jars:
+`public boolean hurt(DamageSource, float)` = `method_5643(class_1282, float)`, slot 3 `float`
+(`fstore_3` at 80), slot 4 `boolean` (`istore 4` at 82), `die()` is called inside `hurt` (offset 685)
+before the final return. Mixin config: `required: true`, `JAVA_21`, `defaultRequire: 1`, ships only in
+the `1.21.1` jar.
+
+What the first version of this mixin (HEAD health snapshot + `@At("RETURN")` + `return==true`) got
+wrong, fixed in review 1: it fired on the killing blow too (the entity is dead but `hurt` returns
+true), so every kill drew two bursts together with AFTER_DEATH; it used "health lost" instead of
+Fabric's `damageTaken`, so hits fully soaked by absorption hearts / Resistance / armor drew nothing
+on this node only; and it kept per-hit state in entity fields.
+
+Still runtime-only (rig): MC **1.21** proper has no mapped jar in the local caches. Fabric API
+0.116.x+1.21.1 declares 1.21 support with this identical `CAPTURE_FAILHARD` on the identical method,
+which is strong evidence the locals are the same on 1.21, but only a 1.21 run proves it.
+
+## Boundary check inside node ranges (review 1)
+
+A node's jar runs on MC versions whose jars are not in the local caches (1.21, 1.21.2, 1.21.6,
+1.21.7, 1.21.9). Checked by resolving every `net/minecraft/*` and Fabric API class/field/method the
+remapped jars reference (and every inherited abstract method) against the intermediary jars of the
+neighbouring versions (scratch tool `RefCheck.java`, java.lang.classfile):
+- every node's jar resolves 100% against its own MC version + its Fabric API floor;
+- `1.21.8` node vs MC **1.21.5**: 0 missing -> everything it uses existed before and after 1.21.6/1.21.7;
+- `1.21.3` node vs MC 1.21.1: only `Blocks.CREAKING_HEART` (`field_54717`) missing; its id sits in the
+  Winter Drop id block and Fabric API 0.106.1+1.21.2 references field ids up to 54961 -> present in 1.21.2;
+- `1.21.10` node vs MC 1.21.8: missing = the particle rework (`SingleQuadParticle` sprite ctor,
+  `SingleQuadParticle.Layer` `class_11941`, `getLayer`, 9-arg `createParticle`) plus `Entity.level()`/
+  `position()` re-issued as `method_73183`/`method_73189`. Fabric API 0.134.1+1.21.9 (built against
+  1.21.9) references `method_73183`/`method_73189`, extends `class_3940` with the
+  `(ClientLevel,DDD,TextureAtlasSprite)` super ctor, and uses the reworked `class_11939` sprite
+  manager; `class_11941`/`method_74255` lie below the highest ids it references -> the rework is in
+  1.21.9. The `RandomSource` parameter of `createParticle` could not be proven offline (no 1.21.9
+  artifact implements `ParticleProvider`): **rig must render blood on a 1.21.9 client**.
+- Name-only renames (`ResourceLocation` -> `Identifier`, `Entity.is(TagKey)`) never reach an
+  obfuscated node's runtime (the jar is intermediary), so they cannot move a boundary.
 
 ## Version gaps
 
@@ -119,14 +158,17 @@ versions per the parity doc's explicit instruction not to delete dormant future-
 2. **`Blocks.CREAKING_HEART`** (`WoundParticles.java:81-91`) — same reasoning, narrower range: only
    the `1.21.1` node lacks it (creaking content starts at Minecraft 1.21.2/1.21.3). Stand-in:
    `Blocks.DARK_OAK_LOG`.
-3. **`ServerLivingEntityEvents.AFTER_DAMAGE`** (`BetterMobParticlesMod.java:100-108`,
-   `LivingEntityDamageMixin.java`) — not a vanilla-content gap but the same category of "genuinely
-   missing on an old version": Fabric API never published this event for Minecraft 1.21/1.21.1.
-   Reported here rather than silently narrowing the `1.21.1` node's range or dropping F1/F3/F4/F5 on
-   it; resolved with the mixin fallback described above. **This is the one gap most worth a second
-   look from a reviewer** — the other two are cosmetic substitutions for content that cannot appear
-   in-game on those versions anyway, but this one changes *how* the core damage hook is wired on one
-   node, and its runtime correctness hasn't been exercised (see "Not verified" above).
+3. **`ServerLivingEntityEvents.AFTER_DAMAGE`** (`BetterMobParticlesMod.java:96-108`,
+   `LivingEntityDamageMixin.java`) — not a vanilla-content gap: the event is missing from the
+   `1.21.1` node's Fabric API floor `0.102.0+1.21` (it exists in later 1.21.1 builds, 0.116.x).
+   Resolved, without raising the floor or dropping F1/F3/F4/F5, by a mixin that copies Fabric API's
+   own 1.21.1 implementation of the event (see above). Approved in review 1 after that rewrite;
+   runtime proof on MC 1.21 and 1.21.1 is still owed by the rig (`docs/review-1.md`).
+
+Not a gap, but worth knowing for tests: the tagged mobs `creaking` (1.21.2+, experimental until
+1.21.4), `happy_ghast` (1.21.6+) and `copper_golem` (1.21.9+) DO exist inside the 1.21.x range
+(checked in each node's mappings); only `sulfur_cube` is 26.2-only. Their tag entries are
+`"required": false`, so they simply start resolving on those versions.
 
 No other version gaps were found. Every other vanilla API/block/particle-type surface the mod
 touches (`ParticleTypes.SMALL_GUST`, `WHITE_ASH`, `Blocks.RAW_COPPER_BLOCK`, `BlockState.getShape`,
@@ -149,7 +191,8 @@ original source; this was not changed.
 
 ## Open questions / anything uncertain
 
-- The mixin fallback (gap #3 above) is the main open item — see "Not verified (flagged for the rig)".
+- Runtime-only items (see `docs/review-1.md` "What the rig must test"): the `1.21.1` mixin on MC
+  1.21 and 1.21.1, and blood rendering on a 1.21.9 client (`createParticle(..., RandomSource)`).
 - Node-merge opportunities noted as unproven in `dependency-table.md` Q5 (e.g. folding `1.21.4` into
   the `1.21.3` node) were not attempted here — the task specified the 8-node set explicitly and nothing
   observed during this port suggests any of the 7 non-26.2 nodes are compatible enough to merge

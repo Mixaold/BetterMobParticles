@@ -93,10 +93,10 @@ public class BetterMobParticlesMod implements ModInitializer {
 	public void onInitialize() {
 		BetterMobParticlesConfig.load();
 
-		// Fabric API never shipped ServerLivingEntityEvents.AFTER_DAMAGE for Minecraft 1.21/1.21.1
-		// (verified via javap - see docs/port-notes.md); LivingEntityDamageMixin reproduces it
-		// directly against vanilla for that node instead, so this registration is skipped there to
-		// avoid double-firing.
+		// The 1.21.1 node (MC 1.21-1.21.1) is built against Fabric API 0.102.0+1.21, which has no
+		// ServerLivingEntityEvents.AFTER_DAMAGE (see docs/port-notes.md); LivingEntityDamageMixin is a
+		// copy of Fabric's own 1.21.1 implementation of it and calls spawnWound directly there, so
+		// this registration is compiled out on that node.
 		//? if >=1.21.2 {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			try {
@@ -121,7 +121,7 @@ public class BetterMobParticlesMod implements ModInitializer {
 	}
 
 	// Public (not private) so LivingEntityDamageMixin - a different package, only active on the
-	// 1.21.1 node - can call it as the AFTER_DAMAGE fallback described above.
+	// 1.21.1 node - can call it as the AFTER_DAMAGE stand-in described above.
 	public static void spawnWound(LivingEntity target, DamageSource source, float damageTaken, boolean blocked) {
 		if (blocked || damageTaken <= 0.0F || !(target.level() instanceof ServerLevel level)) {
 			return;

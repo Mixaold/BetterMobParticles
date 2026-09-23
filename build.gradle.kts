@@ -90,6 +90,12 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(javaRelease)
 }
 
+// Only the 1.21.1 node (MC 1.21-1.21.1) carries a mixin: it is compiled against Fabric API
+// 0.102.0+1.21, which has no ServerLivingEntityEvents.AFTER_DAMAGE, so LivingEntityDamageMixin
+// stands in for it (see docs/port-notes.md). Every other node ships NO mixin config at all - the
+// same as the original 26.2 mod - rather than an empty one.
+val hasMixins = sc.current.version == "1.21.1"
+
 tasks.processResources {
     val props = mapOf(
         "id" to modId,
@@ -102,15 +108,16 @@ tasks.processResources {
         // comments / dependency-table.md); the +mc suffix isn't part of the fabric.mod.json constraint.
         "fabric_api_min" to fabricApi.substringBefore("+"),
         "compat_level" to if (javaRelease >= 25) "JAVA_25" else "JAVA_21",
-        // Only the 1.21.1 node (MC 1.21-1.21.1) carries a mixin: Fabric API never shipped
-        // ServerLivingEntityEvents.AFTER_DAMAGE for those versions (verified via javap - see
-        // docs/port-notes.md), so LivingEntityDamageMixin reproduces it. Every other node's
-        // mixins.json ships with an empty "mixins" array (a normal, inert config).
-        "mixin_list" to if (sc.current.version == "1.21.1") "\"LivingEntityDamageMixin\"" else ""
+        // Whole "mixins" entry (incl. the leading newline) or nothing, so nodes without a mixin
+        // get exactly the original fabric.mod.json layout.
+        "mixins_entry" to if (hasMixins) "\n\t\"mixins\": [\n\t\t\"bettermobparticles.mixins.json\"\n\t]," else ""
     )
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
     filesMatching("*.mixins.json") { expand(props) }
+    if (!hasMixins) {
+        exclude("bettermobparticles.mixins.json")
+    }
 }
 
 tasks.jar {

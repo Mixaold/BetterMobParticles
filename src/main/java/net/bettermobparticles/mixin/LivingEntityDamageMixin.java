@@ -1,57 +1,47 @@
 package net.bettermobparticles.mixin;
 
-// Fallback for the 1.21.1 node (Minecraft 1.21-1.21.1) only: Fabric API never shipped
-// ServerLivingEntityEvents.AFTER_DAMAGE for these versions - verified via javap against every
-// fabric-entity-events-v1 module in dependency-table.md's range (present starting 0.106.1+1.21.2,
-// absent from 0.102.0+1.21 and both 0.116.12+1.21.1 / 0.116.17+1.21.1 builds - the newest Fabric
-// API ever published for 1.21.1). Without this, F1/F3/F4/F5 (every non-lethal-hit particle) would
-// be silently lost on this node; AFTER_DEATH (the killing-blow path, F2) is unaffected since it IS
-// present in 0.102.0+1.21. This mixin reproduces AFTER_DAMAGE's observable effect directly against
-// vanilla's own LivingEntity.hurt(DamageSource, float) instead: health lost = damageTaken (a
-// health before/after diff, measuring the real outcome rather than vanilla's internal working
-// value), and LivingEntity.isDamageSourceBlocked(DamageSource) (public on 1.21.1, the same check
-// vanilla's own hurt() uses internally) = blocked. See docs/port-notes.md - flagged there as the
-// one mixin in this otherwise mixin-free mod, and as needing rig verification since it cannot be
-// runtime-tested from here. Inactive (commented out) on every other node, including the checked-in
-// 26.2 form, since 26.2 does not satisfy "<1.21.2".
+// 1.21.1 node (Minecraft 1.21-1.21.1) only: a stand-in for Fabric API's
+// ServerLivingEntityEvents.AFTER_DAMAGE, which this node cannot call because it is compiled against
+// (and declares) the Fabric API floor for Minecraft 1.21, 0.102.0+1.21 - and that build has no
+// AFTER_DAMAGE. (Later 1.21.1 builds such as 0.116.17+1.21.1 do have it, but requiring them would
+// raise the node's Fabric API floor - see docs/port-notes.md.)
+//
+// This is a copy of Fabric API's OWN 1.21.1 implementation of that event (fabric-entity-events-v1
+// 1.8.0, shipped in fabric-api 0.116.17+1.21.1, LivingEntityMixin#afterDamage), so it behaves
+// identically to AFTER_DAMAGE on every other node:
+//   - injected at TAIL of LivingEntity.hurt(DamageSource, float) - i.e. only a hit that went through
+//     vanilla's whole damage path, never one of its early "return false" exits (invulnerable,
+//     client side, already dead, fire resistance, weaker hit during invulnerability frames);
+//   - skipped when the entity is dead or dying after the hit - the killing blow is AFTER_DEATH's
+//     job (registered on every node), so firing here too would draw that wound twice;
+//   - damageTaken = hurt()'s `amount` as vanilla left it at TAIL (after shield/freeze/helmet, before
+//     armor), baseDamageTaken = the original amount (first float local), blocked = vanilla's own
+//     "blocked by shield" local (first boolean local). Locals captured exactly as Fabric does,
+//     CAPTURE_FAILHARD, so a changed method shape fails loudly at startup instead of silently.
+// Inactive (commented out) on every other node, including the checked-in 26.2 form.
 //? if <1.21.2 {
 /*import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.bettermobparticles.BetterMobParticlesMod;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityDamageMixin {
-	@Unique
-	private float bettermobparticles$preHurtHealth;
-	@Unique
-	private boolean bettermobparticles$preHurtBlocked;
-
-	@Inject(method = "hurt", at = @At("HEAD"))
-	private void bettermobparticles$captureBeforeHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+	@Inject(method = "hurt", at = @At("TAIL"), locals = LocalCapture.CAPTURE_FAILHARD)
+	private void bettermobparticles$afterDamage(DamageSource source, float damageTaken, CallbackInfoReturnable<Boolean> cir,
+			float baseDamageTaken, boolean blocked) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		this.bettermobparticles$preHurtHealth = self.getHealth();
-		this.bettermobparticles$preHurtBlocked = self.isDamageSourceBlocked(source);
-	}
-
-	// AFTER_DAMAGE fires regardless of outcome on the versions that have it, but hurt() returning
-	// false here (invulnerable, already dead, creative mode, disallowed damage type, ...) means
-	// nothing actually happened to the entity - there is no wound to draw, so skip those.
-	@Inject(method = "hurt", at = @At("RETURN"))
-	private void bettermobparticles$afterHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-		if (!Boolean.TRUE.equals(cir.getReturnValue())) {
+		if (self.isDeadOrDying()) {
 			return;
 		}
-		LivingEntity self = (LivingEntity) (Object) this;
-		float damageTaken = Math.max(0.0F, this.bettermobparticles$preHurtHealth - self.getHealth());
 		try {
-			BetterMobParticlesMod.spawnWound(self, source, damageTaken, this.bettermobparticles$preHurtBlocked);
+			BetterMobParticlesMod.spawnWound(self, source, damageTaken, blocked);
 		} catch (Exception e) {
-			BetterMobParticlesMod.logOnce("Failed to spawn wound particles (1.21.1 mixin fallback)", e);
+			BetterMobParticlesMod.logOnce("Failed to spawn wound particles", e);
 		}
 	}
 }

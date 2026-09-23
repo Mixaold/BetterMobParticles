@@ -17,10 +17,7 @@
 		"256": "assets/bettermobparticles/icon.png",
 		"512": "assets/bettermobparticles/icon_512.png"
 	},
-	"environment": "*",
-	"mixins": [
-		"bettermobparticles.mixins.json"
-	],
+	"environment": "*",${mixins_entry}
 	"entrypoints": {
 		"main": [
 			"net.bettermobparticles.BetterMobParticlesMod"

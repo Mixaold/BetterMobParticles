@@ -32,8 +32,10 @@ deps.cloth_config = "16.0.143"
 deps.modmenu = "12.0.1"
 
 # Node "1.21.4" is its own generation (mace changes, trial spawner tweaks, vault).
+# Exact version, NOT "~1.21.4": Fabric Loader reads "~1.21.4" as >=1.21.4 <1.22, i.e. it would load
+# this jar on 1.21.5-1.21.11 too (checked with fabric-loader 0.19.3's VersionPredicate). Same for 1.21.5.
 ["1.21.4"]
-mod.mc_compat = "~1.21.4"
+mod.mc_compat = "1.21.4"
 mod.jar_suffix = "1.21.4"
 mod.java_version = "21"
 deps.fabric_api = "0.119.4+1.21.4"
@@ -42,7 +44,7 @@ deps.modmenu = "13.0.4"
 
 # Node "1.21.5" is its own generation (crafter, bogged, copper stuff).
 ["1.21.5"]
-mod.mc_compat = "~1.21.5"
+mod.mc_compat = "1.21.5"
 mod.jar_suffix = "1.21.5"
 mod.java_version = "21"
 deps.fabric_api = "0.128.2+1.21.5"
@@ -77,10 +79,12 @@ deps.cloth_config = "21.11.153"
 deps.modmenu = "17.0.0"
 
 # Node "26.2" - vcsVersion / active node. Unobfuscated, Java 25.
+# Fabric API 0.158.0+26.2 = what the original 26.2 release was built and shipped against, so the
+# declared floor (>=0.158.0) is as close to the original "*" as the playbook's >=floor rule allows.
 ["26.2"]
 mod.mc_compat = "~26.2"
 mod.jar_suffix = "26.2"
 mod.java_version = "25"
-deps.fabric_api = "0.161.0+26.2"
+deps.fabric_api = "0.158.0+26.2"
 deps.cloth_config = "26.2.155"
 deps.modmenu = "20.0.2"

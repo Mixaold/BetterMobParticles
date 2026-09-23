@@ -3,7 +3,9 @@
 	"minVersion": "0.8",
 	"package": "net.bettermobparticles.mixin",
 	"compatibilityLevel": "${compat_level}",
-	"mixins": [${mixin_list}],
+	"mixins": [
+		"LivingEntityDamageMixin"
+	],
 	"client": [],
 	"server": [],
 	"injectors": {
