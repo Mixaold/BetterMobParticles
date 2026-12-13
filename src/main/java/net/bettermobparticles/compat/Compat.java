@@ -35,15 +35,16 @@ public final class Compat {
 	/**
 	 * Whether an entity's type carries the given entity-type tag.
 	 *
-	 * <p>26.2 has a convenience {@code Entity.is(TagKey<EntityType<?>>)} overload and calling it
-	 * directly is what the original 26.2 source does. 1.21.1-1.21.11 lack that overload (only
-	 * {@code Entity.is(Entity)} exists - verified via javap); {@code EntityType.is(TagKey)} is
-	 * present on every node, but calling it through {@code target.getType().is(tag)} fails to
-	 * compile on 26.2 with a wildcard-capture error the compiler reports on the captured
+	 * <p>26.1+ ({@code 26.1.2}, {@code 26.2}, {@code 26.3}) has a convenience
+	 * {@code Entity.is(TagKey<EntityType<?>>)} overload via {@code TypedInstance<EntityType<?>>}
+	 * and calling it directly is what the original 26.2 source does. 1.21.1-1.21.11 lack that
+	 * overload (only {@code Entity.is(Entity)} exists - verified via javap); {@code EntityType.is(TagKey)}
+	 * is present on every node, but calling it through {@code target.getType().is(tag)} fails to
+	 * compile on 26.1+ with a wildcard-capture error the compiler reports on the captured
 	 * {@code EntityType<?>} from {@code getType()} - so which call is used is genuinely
 	 * version-dependent, not just a style choice. See docs/port-notes.md.
 	 */
-	//? if >=26.2 {
+	//? if >=26.1 {
 	public static boolean isType(LivingEntity target, TagKey<EntityType<?>> tag) {
 		return target.is(tag);
 	}

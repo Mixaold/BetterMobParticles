@@ -2,7 +2,7 @@ package net.bettermobparticles.client.compat;
 
 import net.minecraft.core.particles.SimpleParticleType;
 
-//? if >=26.2 {
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 //? } else {
 /*import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
@@ -26,7 +26,7 @@ public final class ClientCompat {
 	 * by inspecting each version's {@code fabric-particles-v1} module jar nested under
 	 * fabric-api's {@code META-INF/jars/} - see docs/port-notes.md.
 	 */
-	//? if >=26.2 {
+	//? if >=26.1 {
 	public static void registerBloodParticle(
 			SimpleParticleType type, ParticleProviderRegistry.PendingParticleProvider<SimpleParticleType> factory) {
 		ParticleProviderRegistry.getInstance().register(type, factory);
