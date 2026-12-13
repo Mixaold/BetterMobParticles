@@ -10,7 +10,7 @@
 | **Slug** | `better-mob-particles` |
 | **Summary** | Mobs throw off what they're made of when you hit them — blood, bone, sparks, ash. Any weapon, any mod. |
 | **Type / Loader** | Mod / Fabric |
-| **Game versions** | 26.2 |
+| **Game versions** | 1.21–26.3 |
 | **Client side** | **Required** |
 | **Server side** | **Required** |
 | **License** | MIT |
@@ -79,7 +79,7 @@ ground, how far it sprays, and whether melee hits count at all. Everything can b
 
 ### Requires
 
-Fabric · Minecraft 26.2 · Fabric API · Cloth Config · Mod Menu (optional, for the settings button)
+Fabric · Minecraft 1.21–26.3 · Fabric API · Cloth Config · Mod Menu (optional, for the settings button)
 
 MIT license — use it, fork it, put it in your modpack.
 
@@ -135,6 +135,6 @@ MIT license — use it, fork it, put it in your modpack.
 
 ### Требуется
 
-Fabric · Minecraft 26.2 · Fabric API · Cloth Config · Mod Menu (по желанию, ради кнопки настроек)
+Fabric · Minecraft 1.21–26.3 · Fabric API · Cloth Config · Mod Menu (по желанию, ради кнопки настроек)
 
 Лицензия MIT — пользуйтесь, форкайте, кладите в сборки.
