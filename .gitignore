@@ -52,3 +52,7 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# local working notes and gallery staging
+HANDOFF.md
+docs/gallery/

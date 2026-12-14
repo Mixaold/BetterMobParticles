@@ -17,9 +17,9 @@ plugins {
 stonecutter {
     create(rootProject) {
         // 1.21.1, 1.21.3, 1.21.4, 1.21.10 = obfuscated, remapping Loom.
-        // 26.1.2, 26.2 = unobfuscated, non-remapping Loom.
+        // 26.1.2, 26.2, 26.4 = unobfuscated, non-remapping Loom.
         // loom-back-compat picks the variant per node automatically (Stonecutter version >=26 => unobf).
-        versions("1.21.1", "1.21.3", "1.21.4", "1.21.10", "26.1.2", "26.2")
+        versions("1.21.1", "1.21.3", "1.21.4", "1.21.10", "26.1.2", "26.2", "26.4")
         vcsVersion = "26.2"
     }
 }
