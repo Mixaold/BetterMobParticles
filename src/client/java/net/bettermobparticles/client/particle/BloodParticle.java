@@ -1,5 +1,6 @@
 package net.bettermobparticles.client.particle;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -15,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.bettermobparticles.client.ClientWoundFallback;
 import net.bettermobparticles.config.BetterMobParticlesConfig;
 
 /**
@@ -33,6 +35,22 @@ public class BloodParticle extends SingleQuadParticle {
 *///? }
 	/** Fraction of the lifetime spent fading out at the end. */
 	private static final float FADE_FRACTION = 0.35F;
+
+	/**
+	 * Cached sprite set captured when the particle provider is bound on resource reload. Allows
+	 * client-only fallback mode to spawn {@link BloodParticle} directly via {@code ParticleEngine}
+	 * even on a modded Fabric server without Better Mob Particles (where Fabric Registry Sync may
+	 * temporarily cull {@code bettermobparticles:blood} from {@code BuiltInRegistries.PARTICLE_TYPE}).
+	 */
+	private static volatile SpriteSet cachedSprites;
+
+	public static void spawnDirect(ClientLevel level, double x, double y, double z, double xa, double ya, double za) {
+		SpriteSet sprites = cachedSprites;
+		if (sprites == null) {
+			return;
+		}
+		Minecraft.getInstance().particleEngine.add(new BloodParticle(level, x, y, z, xa, ya, za, sprites));
+	}
 
 	private BloodParticle(ClientLevel level, double x, double y, double z, double xa, double ya, double za, SpriteSet sprites) {
 		//? if >=1.21.10 {
@@ -126,6 +144,7 @@ public class BloodParticle extends SingleQuadParticle {
 
 		public Provider(SpriteSet sprites) {
 			this.sprites = sprites;
+			BloodParticle.cachedSprites = sprites;
 		}
 
 		// ParticleProvider.createParticle() gained a trailing RandomSource parameter starting with
@@ -142,6 +161,10 @@ public class BloodParticle extends SingleQuadParticle {
 				, RandomSource random
 				//? }
 				) {
+			// Provider#createParticle is only reached when the server itself sent a BLOOD particle
+			// packet (client-only fallback uses spawnDirect). Marking server presence here stops
+			// duplicate client-fallback bursts even against older 1.0 servers lacking our presence channel.
+			ClientWoundFallback.markServerModDetected();
 			return new BloodParticle(level, x, y, z, xa, ya, za, this.sprites);
 		}
 	}

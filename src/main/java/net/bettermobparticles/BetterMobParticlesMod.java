@@ -2,7 +2,9 @@ package net.bettermobparticles;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.bettermobparticles.network.ServerPresencePayload;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -92,6 +94,11 @@ public class BetterMobParticlesMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		BetterMobParticlesConfig.load();
+
+		Compat.playC2S().register(ServerPresencePayload.TYPE, ServerPresencePayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ServerPresencePayload.TYPE, (payload, context) -> {
+			// Presence-only channel: never sent, advertised automatically via minecraft:register.
+		});
 
 		// The 1.21.1 node (MC 1.21-1.21.1) is built against Fabric API 0.102.0+1.21, which has no
 		// ServerLivingEntityEvents.AFTER_DAMAGE (see docs/port-notes.md); LivingEntityDamageMixin is a

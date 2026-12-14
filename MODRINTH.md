@@ -12,7 +12,7 @@
 | **Type / Loader** | Mod / Fabric |
 | **Game versions** | 1.21–26.3 |
 | **Client side** | **Required** |
-| **Server side** | **Required** |
+| **Server side** | **Optional** (Works client-only on unmodded servers; if installed on server, clients must also have it) |
 | **License** | MIT |
 | **Categories** | Decoration, Mobs |
 
@@ -20,7 +20,7 @@
 
 **Ссылки в форме:** Source code — `https://github.com/Mixaold/BetterMobParticles`, Issue tracker — тот же адрес с `/issues`. Wiki и Discord — пусто. Donation — DonationAlerts через «Other».
 
-**Client и Server оба Required** потому, что мод регистрирует свой тип частицы. Если версии не совпадут — клиента выкинет на входе с ошибкой синхронизации реестров.
+**Client — Required, Server — Optional:** мод умеет работать **только на клиенте** на любом ванильном/Paper/Fabric-сервере без мода (локальный fallback по ванильным пакетам урона, без кика!). А если поставить мод **на сервер**, он также обязателен и на клиенте (из-за регистрации собственного типа частицы `bettermobparticles:blood`).
 
 **Скриншоты в галерею:** скелет (костная крошка), блейз (пламя + угольки), железный голем (крошка + искры), капли крови на земле, экран настроек.
 
@@ -73,9 +73,11 @@ poison — there is no wound to bleed from.
 **Mod Menu → Better Mob Particles → Settings.** How many particles, how long blood lies on the
 ground, how far it sprays, and whether melee hits count at all. Everything can be turned off.
 
-> ### ⚠️ Install it on the client AND the server
-> Same version on both sides, or the client gets kicked at login. If a friend can't join — they've
-> got an old version. Give them the same jar you're running.
+### Client vs Server
+
+* **Client + Server (or Singleplayer / LAN) — Full experience:** synced for all players, supports custom server datapack tags for modded mobs and weapons.
+* **Client only (Vanilla / Paper / Fabric server without this mod):** works automatically with zero kicks! All wound particles (blood, bone, fire, sparks, slime, snow, ash, air, wood, sulfur) spawn locally from vanilla damage events using your client config and built-in mob/weapon rules. *Limitations without the server mod:* only visible to you, server datapacks don't apply, modded mobs default to red blood.
+* **Server only (vanilla client without this mod):** not supported — if installed on a Fabric server, joining clients must also install the mod (custom `bettermobparticles:blood` particle registry entry).
 
 ### Requires
 
@@ -129,9 +131,11 @@ MIT license — use it, fork it, put it in your modpack.
 **Mod Menu → Better Mob Particles → Настройки.** Сколько частиц, сколько кровь лежит на земле,
 как далеко разлетается и считаются ли удары в ближнем бою. Всё можно выключить.
 
-> ### ⚠️ Ставить и на клиент, и на сервер
-> Версия должна быть одна и та же с обеих сторон, иначе клиента выкинет на входе. Если друг не
-> может зайти — у него старая версия. Дай ему тот же jar, что стоит у тебя.
+### Клиент и сервер — варианты установки
+
+* **Клиент + Сервер (или Одиночная игра / LAN) — полный режим:** синхронизируется для всех игроков, поддерживаются серверные датапаки тегов для модовых мобов и оружия.
+* **Только клиент (ванильный / Paper / Fabric-сервер без мода):** работает автоматически и не кикает! Все частицы ранений (кровь, кости, пламя, искры, слизь, снег, пепел, воздух, древесина, сера) спавнятся локально по ванильным пакетам урона с твоим конфигом и встроенными правилами. *Ограничения без серверной части:* видишь только ты, серверные датапаки не действуют, модовые мобы по умолчанию кровоточат красным.
+* **Только сервер (клиент без мода):** не поддерживается — если мод стоит на Fabric-сервере, его нужно поставить и на клиент (из-за кастомного типа частицы `bettermobparticles:blood` в реестре).
 
 ### Требуется
 

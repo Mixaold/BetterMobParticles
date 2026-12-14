@@ -25,3 +25,12 @@ Notes:
 - **New mobs (`bettermobparticles-newmobs.json`, join)**: **3/3 PASS** (28/28 checks each) on `26.1`, `26.2`, `26.3`.
 - **Happy ghast on merged jar (`bettermobparticles-happyghast.json`, join)**: **1/1 PASS** (27/27 checks) on `1.21.6` with `bettermobparticles-1.0+1.21.4-1.21.8.jar` (`results\1.21.6\bmp-happyghast-1.21.6\20261214-021011-447`).
 - **Screenshots visually verified**: `kill-zombie.png` on `1.21.11` (merged `1.21.9-1.21.11` jar) and `26.3` (merged `26.2-26.3` jar) — blood particles render cleanly with no artifacts.
+
+## Version 1.1 — Client-only fallback (2026-12-14)
+
+- Added zero-traffic C2S server presence marker (`bettermobparticles:server_present`) and client-side fallback (`ClientWoundFallback` + `ClientPacketListenerMixin` + direct `BloodParticle.spawnDirect`) driven by vanilla `ClientboundDamageEventPacket` with built-in mob/weapon fallback classification when server tags are absent.
+- All 6 `1.1` consolidated jars built cleanly (`bettermobparticles-1.1+*.jar`), `17/17` linkcheck PASS (`0` errors, `0` warnings across `1.21`–`26.3`).
+- Live `TestRig` verification:
+  - Client-only against Fabric server WITHOUT Better Mob Particles (verifying zero registry-sync kick + working local particles): `1.21` (`bmp11-co-1.21`, 28/28 PASS), `26.3` (`bmp11-co-26.3-v4`, 28/28 PASS) — blood (12 droplets on melee and arrow hits), bone crumbs (0 blood on skeleton), 0 blood on enderman, flame on blaze; screenshots verified.
+  - Full client + server (`bettermobparticles.json`, join): `1.21` (`bmp11-join-1.21`, 40/40 PASS — exact 12 droplets, zero duplication), `26.3` (`bmp11-join-26.3-r3`, 40/40 PASS).
+  - Dedicated server (`smoke.json`, server): `26.3` (`bmp11-srv-26.3`, 12/12 PASS).

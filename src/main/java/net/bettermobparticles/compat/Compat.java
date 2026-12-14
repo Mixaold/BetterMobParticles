@@ -1,5 +1,7 @@
 package net.bettermobparticles.compat;
 
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,9 +50,17 @@ public final class Compat {
 	public static boolean isType(LivingEntity target, TagKey<EntityType<?>> tag) {
 		return target.is(tag);
 	}
+
+	public static PayloadTypeRegistry<RegistryFriendlyByteBuf> playC2S() {
+		return PayloadTypeRegistry.serverboundPlay();
+	}
 	//? } else {
 	/*public static boolean isType(LivingEntity target, TagKey<EntityType<?>> tag) {
 		return target.getType().is(tag);
+	}
+
+	public static PayloadTypeRegistry<RegistryFriendlyByteBuf> playC2S() {
+		return PayloadTypeRegistry.playC2S();
 	}
 	*///? }
 }

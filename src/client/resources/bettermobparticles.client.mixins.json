@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "net.bettermobparticles.client.mixin",
+	"compatibilityLevel": "${compat_level}",
+	"client": [
+		"ClientPacketListenerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

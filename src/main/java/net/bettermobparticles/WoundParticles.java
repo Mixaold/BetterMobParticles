@@ -3,7 +3,9 @@ package net.bettermobparticles;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -98,10 +100,31 @@ public final class WoundParticles {
 		spawn(level, target, at, spray, 1.0F);
 	}
 
+	@FunctionalInterface
+	public interface ParticleEmitter {
+		void emit(ParticleOptions particle, double x, double y, double z, double vx, double vy, double vz);
+	}
+
 	/**
 	 * @param intensity scales how much comes out - a bare fist opens far less than a blade
 	 */
 	public static void spawn(ServerLevel level, LivingEntity target, Vec3 at, Vec3 spray, float intensity) {
+		spawnWithEmitter(level.getRandom(), target, at, spray, intensity, false,
+				(particle, x, y, z, vx, vy, vz) -> level.sendParticles(particle, x, y, z, 0, vx, vy, vz, 1.0));
+	}
+
+	/**
+	 * Shared directional wound-spray generator used both server-side ({@link ServerLevel#sendParticles})
+	 * and client-side when running in client-only fallback mode on an unmodded server.
+	 */
+	public static void spawnWithEmitter(
+			RandomSource random,
+			LivingEntity target,
+			Vec3 at,
+			Vec3 spray,
+			float intensity,
+			boolean useBuiltinFallback,
+			ParticleEmitter emitter) {
 		BetterMobParticlesConfig config = BetterMobParticlesConfig.get();
 		if (!config.enabled || config.particleCount <= 0) {
 			return;
@@ -110,7 +133,7 @@ public final class WoundParticles {
 			return;
 		}
 
-		Effect effect = effectFor(target);
+		Effect effect = effectFor(target, useBuiltinFallback);
 		if (effect == null) {
 			return;
 		}
@@ -122,31 +145,31 @@ public final class WoundParticles {
 				: (spray.lengthSqr() > 1.0E-8 ? spray.normalize() : new Vec3(0.0, 1.0, 0.0));
 
 		int count = Math.max(1, Math.round(config.particleCount * intensity));
-		emit(level, effect, count, at, direction, config.force);
+		emit(random, effect, count, at, direction, config.force, emitter);
 		if (effect == FIRE) {
 			// A few heavier embers among the flames so a blaze hit reads as sparks knocked loose
 			// rather than as the mob simply being on fire.
-			emit(level, EMBER, count, at, direction, config.force);
+			emit(random, EMBER, count, at, direction, config.force, emitter);
 		} else if (effect == METAL) {
 			// A couple of bright sparks alongside the crumbs, the same "two effects at once" trick
 			// used for fire above - iron-on-iron should flash, not just shed dust.
-			emit(level, METAL_SPARK, count, at, direction, config.force);
+			emit(random, METAL_SPARK, count, at, direction, config.force, emitter);
 		}
 	}
 
 	/**
-	 * Emits droplet by droplet with a count of ZERO, which is what makes the spray directional.
-	 *
-	 * <p>This is the one genuinely counter-intuitive bit of the vanilla particle packet: with a
-	 * count above zero the three "offset" numbers are read as a POSITION spread and each particle
-	 * is given a random gaussian velocity in every direction, so the wound direction is thrown away
-	 * and everything flies apart at full speed. With a count of zero those same three numbers are
-	 * the velocity itself. Sending one packet per droplet is the price of blood that actually comes
-	 * out of the wound the way the blade went in.
+	 * Emits droplet by droplet with a count of ZERO on the server (so each velocity vector is
+	 * preserved) or directly into the local particle engine in client-only fallback mode.
 	 */
-	private static void emit(ServerLevel level, Effect effect, int baseCount, Vec3 at, Vec3 direction, float baseForce) {
+	private static void emit(
+			RandomSource random,
+			Effect effect,
+			int baseCount,
+			Vec3 at,
+			Vec3 direction,
+			float baseForce,
+			ParticleEmitter emitter) {
 		int count = Math.max(1, Math.round(baseCount * effect.countScale()));
-		RandomSource random = level.getRandom();
 		Vec3 spray = direction.scale(baseForce * effect.forceScale());
 		// Cone width scales with the throw, so turning the force up widens the spray instead of
 		// stretching it into a thin line.
@@ -158,18 +181,16 @@ public final class WoundParticles {
 					(random.nextDouble() - 0.5) * cone,
 					(random.nextDouble() - 0.5) * cone,
 					(random.nextDouble() - 0.5) * cone);
-			level.sendParticles(
+			emitter.emit(
 					effect.particle(),
 					at.x + (random.nextDouble() - 0.5) * 0.1,
 					at.y + (random.nextDouble() - 0.5) * 0.1,
 					at.z + (random.nextDouble() - 0.5) * 0.1,
-					0,
-					velocity.x, velocity.y, velocity.z,
-					1.0);
+					velocity.x, velocity.y, velocity.z);
 		}
 	}
 
-	private static @Nullable Effect effectFor(LivingEntity target) {
+	private static @Nullable Effect effectFor(LivingEntity target, boolean useBuiltinFallback) {
 		// Compat.isType(...) rather than target.is(tag) directly: see Compat.isType's javadoc -
 		// which of Entity.is(TagKey) / EntityType.is(TagKey) compiles is version-dependent.
 		if (Compat.isType(target, BetterMobParticlesMod.DOES_NOT_BLEED)) {
@@ -205,7 +226,34 @@ public final class WoundParticles {
 		if (Compat.isType(target, BetterMobParticlesMod.BLEEDS_WOOD)) {
 			return WOOD;
 		}
+		if (useBuiltinFallback) {
+			return builtinFallbackEffectFor(target);
+		}
 		return BLOOD;
+	}
+
+	/**
+	 * Built-in mirror of the mod's default entity-type tags for unmodded servers that never send
+	 * {@code bettermobparticles:*} tags to the client.
+	 */
+	private static @Nullable Effect builtinFallbackEffectFor(LivingEntity target) {
+		if (Compat.isType(target, EntityTypeTags.SKELETONS)) {
+			return BONE;
+		}
+		String path = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
+		return switch (path) {
+			case "armor_stand", "ender_dragon", "vex", "allay", "shulker", "enderman" -> null;
+			case "blaze", "magma_cube", "wither" -> FIRE;
+			case "slime" -> SLIME;
+			case "iron_golem" -> METAL;
+			case "copper_golem" -> COPPER;
+			case "snow_golem" -> SNOW;
+			case "ghast", "happy_ghast" -> WHITE;
+			case "breeze" -> AIR;
+			case "sulfur_cube" -> SULFUR;
+			case "creaking" -> WOOD;
+			default -> BLOOD;
+		};
 	}
 
 	private static boolean isFinite(Vec3 v) {

@@ -97,13 +97,13 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(javaRelease)
 }
 
-// Only the 1.21.1 node (MC 1.21-1.21.1) carries a mixin: it is compiled against Fabric API
-// 0.102.0+1.21, which has no ServerLivingEntityEvents.AFTER_DAMAGE, so LivingEntityDamageMixin
-// stands in for it (see docs/port-notes.md). Every other node ships NO mixin config at all - the
-// same as the original 26.2 mod - rather than an empty one.
-val hasMixins = sc.current.version == "1.21.1"
+// Only the 1.21.1 node (MC 1.21-1.21.1) carries the common damage mixin: it is compiled against
+// Fabric API 0.102.0+1.21, which has no ServerLivingEntityEvents.AFTER_DAMAGE, so
+// LivingEntityDamageMixin stands in for it (see docs/port-notes.md). Every node ships the
+// client-only mixin config for unmodded-server fallback.
+val hasCommonMixins = sc.current.version == "1.21.1"
 
-tasks.processResources {
+tasks.withType<ProcessResources>().configureEach {
     val props = mapOf(
         "id" to modId,
         "name" to modName,
@@ -114,15 +114,22 @@ tasks.processResources {
         // Compiled against the LOWEST Fabric API in this node's range (see stonecutter.properties.toml
         // comments / dependency-table.md); the +mc suffix isn't part of the fabric.mod.json constraint.
         "fabric_api_min" to fabricApi.substringBefore("+"),
-        "compat_level" to if (javaRelease >= 25) "JAVA_25" else "JAVA_21",
-        // Whole "mixins" entry (incl. the leading newline) or nothing, so nodes without a mixin
-        // get exactly the original fabric.mod.json layout.
-        "mixins_entry" to if (hasMixins) "\n\t\"mixins\": [\n\t\t\"bettermobparticles.mixins.json\"\n\t]," else ""
+        "compat_level" to if (javaRelease >= 25) "JAVA_25" else "JAVA_21"
     )
     inputs.properties(props)
-    filesMatching("fabric.mod.json") { expand(props) }
+    inputs.property("has_common_mixins", hasCommonMixins)
+    filesMatching("fabric.mod.json") {
+        expand(props)
+        if (hasCommonMixins) {
+            filter { line ->
+                if (line.trim() == "\"mixins\": [")
+                    "$line\n\t\t\"bettermobparticles.mixins.json\","
+                else line
+            }
+        }
+    }
     filesMatching("*.mixins.json") { expand(props) }
-    if (!hasMixins) {
+    if (!hasCommonMixins) {
         exclude("bettermobparticles.mixins.json")
     }
 }

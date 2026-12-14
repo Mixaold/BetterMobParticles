@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/loader-Fabric-dbd0b4?style=flat-square" alt="Fabric">
   <img src="https://img.shields.io/badge/minecraft-1.21%E2%80%9326.3-e3262f?style=flat-square" alt="Minecraft 1.21–26.3">
-  <img src="https://img.shields.io/badge/side-client_%2B_server-1b1b20?style=flat-square" alt="Client and server">
+  <img src="https://img.shields.io/badge/side-client_or_both-1b1b20?style=flat-square" alt="Client-only or client and server">
   <img src="https://img.shields.io/badge/license-MIT-e3262f?style=flat-square" alt="MIT">
 </p>
 
@@ -67,9 +67,21 @@ Needs [Fabric API](https://modrinth.com/mod/fabric-api) and
 [Cloth Config](https://modrinth.com/mod/cloth-config). [Mod Menu](https://modrinth.com/mod/modmenu)
 is optional — it just adds the settings button.
 
-> [!IMPORTANT]
-> Put the jar on **both the client and the server**, same version on both sides. Different versions and
-> the client gets kicked at login.
+### Client vs Server
+
+- **Client + Server (or Singleplayer / LAN) — Full experience:** server-authoritative wound particles
+  synced to all players, with full support for custom server datapack tags (`bleeds_*`, `does_not_bleed`,
+  `draws_blood`) for modded mobs and custom weapons.
+- **Client only (Vanilla / Paper / Fabric server without the mod):** safe to join (never kicks, even on
+  modded Fabric servers without this mod). Automatically switches to client-side fallback using vanilla
+  damage-event packets: blood, bone chips, blaze embers, iron/copper sparks, slime, snowflakes, ghast ash,
+  breeze air, creaking wood, and sulfur all work locally on melee hits, projectiles and killing blows.
+  *Limitations without the server mod:* only visible to you (and other players with the mod), uses
+  built-in vanilla mob/weapon rules and your local client settings (server datapacks do not apply; modded
+  mobs default to red blood).
+- **Server only (vanilla client without the mod):** **not supported.** Because this mod registers a custom
+  `bettermobparticles:blood` particle type, if you install it on a Fabric server, players joining that
+  server must also install it on their client (otherwise Fabric Registry Sync rejects the connection).
 
 ## Build
 
@@ -136,9 +148,21 @@ The jar lands in `build/libs/`.
 [Cloth Config](https://modrinth.com/mod/cloth-config). [Mod Menu](https://modrinth.com/mod/modmenu)
 по желанию — он только добавляет кнопку настроек.
 
-> [!IMPORTANT]
-> Ставить jar **и на клиент, и на сервер**, одной и той же версии. Разные версии — и клиента выкинет
-> на входе.
+### Клиент и сервер — как работает в разных вариантах
+
+- **Клиент + Сервер (или Одиночная игра / LAN) — полный режим:** серверные частицы ранений синхронизируются
+  для всех игроков, работают кастомные серверные датапаки тегов (`bleeds_*`, `does_not_bleed`, `draws_blood`)
+  для модовых мобов и оружия.
+- **Только клиент (ванильный / Paper / Fabric-сервер без мода):** заходит спокойно и не кикает (даже на
+  модовые Fabric-серверы без этого мода). Автоматически включается локальная адаптация по ванильным пакетам
+  урона: кровь, кости, искры блейза и голема, медь, слизь, снежинки, пепел гаста, воздух бриза, древесина
+  скрипуна и сера работают локально при ударах в ближнем бою, снарядах и добиваниях. *Ограничения без
+  серверной части:* частицы видишь только ты (и игроки с этим модом), применяются встроенные правила для
+  ванильных мобов/оружия и локальный конфиг клиента (серверные датапаки не действуют, модовые мобы по
+  умолчанию кровоточат красным).
+- **Только сервер (клиент без мода):** **не поддерживается.** Мод регистрирует собственный тип частицы
+  `bettermobparticles:blood`, поэтому если поставить его на Fabric-сервер, он должен стоять и у клиентов —
+  иначе Fabric Registry Sync не пустит клиента без мода на сервер.
 
 ### Сборка
 
