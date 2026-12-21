@@ -18,7 +18,7 @@
 
 **Зависимости:** Fabric API — Required · Cloth Config — Required · Mod Menu — Optional
 
-**Ссылки в форме:** Source code — `https://github.com/Mixaold/BetterMobParticles`, Issue tracker — тот же адрес с `/issues`. Wiki и Discord — пусто. Donation — DonationAlerts через «Other».
+**Ссылки в форме:** Source code — `https://github.com/Mixaold/BetterMobParticles`, Issue tracker — тот же адрес с `/issues`. Wiki и Discord — пусто. Donation — Lava.top (`https://app.lava.top/en/mixaold1337?tabId=donate`) через «Other».
 
 **Client — Required, Server — Optional:** мод умеет работать **только на клиенте** на любом ванильном/Paper/Fabric-сервере без мода (локальный fallback по ванильным пакетам урона, без кика!). А если поставить мод **на сервер**, он также обязателен и на клиенте (из-за регистрации собственного типа частицы `bettermobparticles:blood`).
 
