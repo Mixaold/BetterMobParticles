@@ -1,0 +1,7 @@
+bettermobparticles.config.title=Better Mob Particles
+bettermobparticles.config.enabled=Enabled
+bettermobparticles.config.particleCount=Particle count
+bettermobparticles.config.lifetimeTicks=How long it lies (ticks)
+bettermobparticles.config.force=Spray force
+bettermobparticles.config.meleeEnabled=Particles from melee
+bettermobparticles.config.barehandChance=Chance without a tool

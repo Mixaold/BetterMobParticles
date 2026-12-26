@@ -2,6 +2,8 @@
 
 .gradle/
 build/
+legacy-1.12.2/.gradle/
+legacy-1.12.2/build/
 out/
 classes/
 

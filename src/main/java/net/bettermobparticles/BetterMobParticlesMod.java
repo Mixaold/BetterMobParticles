@@ -1,63 +1,121 @@
 package net.bettermobparticles;
 
+//? if fabric {
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.bettermobparticles.network.ServerPresencePayload;
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.SimpleParticleType;
+//? }
+//? if fabric && >=1.19.2 {
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+//? }
+//? if fabric && >=1.21 {
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.bettermobparticles.network.ServerPresencePayload;
+//? }
+//? if fabric && >=1.20.1 {
 import net.minecraft.core.registries.BuiltInRegistries;
+//? }
+//? if forge {
+/*import net.bettermobparticles.client.BetterMobParticlesModClient;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+*///? }
+//? if neoforge {
+/*import net.bettermobparticles.client.BetterMobParticlesModClient;
+import net.minecraft.core.particles.ParticleType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+*///? }
+//? if neoforge && >=1.21 {
+/*import net.neoforged.fml.ModContainer;
+*///? }
+
+import net.bettermobparticles.compat.Compat;
+import net.bettermobparticles.config.BetterMobParticlesConfig;
+import net.minecraft.core.particles.SimpleParticleType;
+//? if >=1.20.1 {
 import net.minecraft.core.registries.Registries;
+//? } else if >=1.18.2 {
+/*import net.minecraft.core.Registry;
+*///? }
 import net.minecraft.server.level.ServerLevel;
+//? if fabric && <1.18.2 {
+/*import net.fabricmc.fabric.api.tag.TagRegistry;
+import net.minecraft.tags.Tag;
+*///? } else if forge && <1.18.2 {
+/*import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
+*///? } else if >=1.18.2 {
 import net.minecraft.tags.TagKey;
+//? }
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.bettermobparticles.compat.Compat;
-import net.bettermobparticles.config.BetterMobParticlesConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Spawns fitting particles whenever a living entity takes damage - from any source. This mod does
- * not know or care what dealt the damage: an arrow, a sword, a modded weapon, another mob's claws.
- * Everything is derived from vanilla's own {@code DamageSource}, so it works standalone with no
- * other mod installed, including on plain vanilla arrows.
- *
- * <p>The trade-off for that independence: a projectile's exact impact point is gone by the time
- * {@code AFTER_DAMAGE} fires (vanilla discards it right after the hit, and this mod does not hook
- * the projectile's own code the way a dedicated arrow mod could), so the wound position for a
- * ranged hit is an approximation from the projectile's own lingering position, not the precise
- * point the tip touched.
- */
+//? if forge || neoforge {
+/*@Mod(BetterMobParticlesMod.MOD_ID)
+public class BetterMobParticlesMod {
+*///? } else {
 public class BetterMobParticlesMod implements ModInitializer {
+//? }
 	public static final String MOD_ID = "bettermobparticles";
 
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
-	/**
-	 * Registered as an ordinary particle type with the mod's own texture: a mod's
-	 * {@code textures/particle} entries join the particle atlas automatically. (Drawing particles
-	 * from an ENTITY's own texture, rather than a fixed sprite, is the thing that is not possible -
-	 * entity textures are not on that atlas, and {@code ParticleRenderType} is a closed set of four
-	 * values.)
-	 */
+	//? if fabric && >=1.20.1 {
 	public static final SimpleParticleType BLOOD = Registry.register(
 			BuiltInRegistries.PARTICLE_TYPE, Compat.id(MOD_ID, "blood"), FabricParticleTypes.simple());
+	//? } else if fabric {
+	/*public static final SimpleParticleType BLOOD = Registry.register(
+			Registry.PARTICLE_TYPE, Compat.id(MOD_ID, "blood"), FabricParticleTypes.simple());
+	*///? } else if forge {
+	/*public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+			DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, MOD_ID);
+	public static final RegistryObject<SimpleParticleType> BLOOD_HOLDER =
+			PARTICLE_TYPES.register("blood", () -> new SimpleParticleType(false) {});
+	*///? } else if neoforge {
+	/*public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+			DeferredRegister.create(Registries.PARTICLE_TYPE, MOD_ID);
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLOOD_HOLDER =
+			PARTICLE_TYPES.register("blood", () -> new SimpleParticleType(false));
+	*///? }
 
-	/**
-	 * What a mob throws off when it is wounded. Everything not in one of these tags bleeds red.
-	 * Tags rather than a hardcoded list so datapacks (and other mods' mobs) can be corrected
-	 * without touching code. See {@link WoundParticles}.
-	 */
+	public static SimpleParticleType bloodParticle() {
+		//? if fabric {
+		return BLOOD;
+		//? } else {
+		/*return BLOOD_HOLDER.get();
+		*///? }
+	}
+
+	//? if >=1.20.1 {
 	public static final TagKey<EntityType<?>> DOES_NOT_BLEED = entityTag("does_not_bleed");
 	public static final TagKey<EntityType<?>> BLEEDS_FIRE = entityTag("bleeds_fire");
 	public static final TagKey<EntityType<?>> BLEEDS_BONE = entityTag("bleeds_bone");
@@ -69,42 +127,79 @@ public class BetterMobParticlesMod implements ModInitializer {
 	public static final TagKey<EntityType<?>> BLEEDS_AIR = entityTag("bleeds_air");
 	public static final TagKey<EntityType<?>> BLEEDS_SULFUR = entityTag("bleeds_sulfur");
 	public static final TagKey<EntityType<?>> BLEEDS_WOOD = entityTag("bleeds_wood");
-
-	/** Weapons and tools that draw blood outright; anything else only sometimes does. */
-	public static final TagKey<Item> DRAWS_BLOOD = TagKey.create(
-			Registries.ITEM, Compat.id(MOD_ID, "draws_blood"));
+	public static final TagKey<Item> DRAWS_BLOOD = TagKey.create(Registries.ITEM, Compat.id(MOD_ID, "draws_blood"));
 
 	private static TagKey<EntityType<?>> entityTag(String name) {
 		return TagKey.create(Registries.ENTITY_TYPE, Compat.id(MOD_ID, name));
 	}
+	//? } else if >=1.18.2 {
+	/*public static final TagKey<EntityType<?>> DOES_NOT_BLEED = entityTag("does_not_bleed");
+	public static final TagKey<EntityType<?>> BLEEDS_FIRE = entityTag("bleeds_fire");
+	public static final TagKey<EntityType<?>> BLEEDS_BONE = entityTag("bleeds_bone");
+	public static final TagKey<EntityType<?>> BLEEDS_SLIME = entityTag("bleeds_slime");
+	public static final TagKey<EntityType<?>> BLEEDS_METAL = entityTag("bleeds_metal");
+	public static final TagKey<EntityType<?>> BLEEDS_SNOW = entityTag("bleeds_snow");
+	public static final TagKey<EntityType<?>> BLEEDS_COPPER = entityTag("bleeds_copper");
+	public static final TagKey<EntityType<?>> BLEEDS_WHITE = entityTag("bleeds_white");
+	public static final TagKey<EntityType<?>> BLEEDS_AIR = entityTag("bleeds_air");
+	public static final TagKey<EntityType<?>> BLEEDS_SULFUR = entityTag("bleeds_sulfur");
+	public static final TagKey<EntityType<?>> BLEEDS_WOOD = entityTag("bleeds_wood");
+	public static final TagKey<Item> DRAWS_BLOOD = TagKey.create(Registry.ITEM_REGISTRY, Compat.id(MOD_ID, "draws_blood"));
+
+	private static TagKey<EntityType<?>> entityTag(String name) {
+		return TagKey.create(Registry.ENTITY_TYPE_REGISTRY, Compat.id(MOD_ID, name));
+	}
+	*///? } else if fabric {
+	/*public static final Tag<EntityType<?>> DOES_NOT_BLEED = entityTag("does_not_bleed");
+	public static final Tag<EntityType<?>> BLEEDS_FIRE = entityTag("bleeds_fire");
+	public static final Tag<EntityType<?>> BLEEDS_BONE = entityTag("bleeds_bone");
+	public static final Tag<EntityType<?>> BLEEDS_SLIME = entityTag("bleeds_slime");
+	public static final Tag<EntityType<?>> BLEEDS_METAL = entityTag("bleeds_metal");
+	public static final Tag<EntityType<?>> BLEEDS_SNOW = entityTag("bleeds_snow");
+	public static final Tag<EntityType<?>> BLEEDS_COPPER = entityTag("bleeds_copper");
+	public static final Tag<EntityType<?>> BLEEDS_WHITE = entityTag("bleeds_white");
+	public static final Tag<EntityType<?>> BLEEDS_AIR = entityTag("bleeds_air");
+	public static final Tag<EntityType<?>> BLEEDS_SULFUR = entityTag("bleeds_sulfur");
+	public static final Tag<EntityType<?>> BLEEDS_WOOD = entityTag("bleeds_wood");
+	public static final Tag<Item> DRAWS_BLOOD = TagRegistry.item(Compat.id(MOD_ID, "draws_blood"));
+
+	private static Tag<EntityType<?>> entityTag(String name) {
+		return TagRegistry.entityType(Compat.id(MOD_ID, name));
+	}
+	*///? } else {
+	/*public static final Tag<EntityType<?>> DOES_NOT_BLEED = entityTag("does_not_bleed");
+	public static final Tag<EntityType<?>> BLEEDS_FIRE = entityTag("bleeds_fire");
+	public static final Tag<EntityType<?>> BLEEDS_BONE = entityTag("bleeds_bone");
+	public static final Tag<EntityType<?>> BLEEDS_SLIME = entityTag("bleeds_slime");
+	public static final Tag<EntityType<?>> BLEEDS_METAL = entityTag("bleeds_metal");
+	public static final Tag<EntityType<?>> BLEEDS_SNOW = entityTag("bleeds_snow");
+	public static final Tag<EntityType<?>> BLEEDS_COPPER = entityTag("bleeds_copper");
+	public static final Tag<EntityType<?>> BLEEDS_WHITE = entityTag("bleeds_white");
+	public static final Tag<EntityType<?>> BLEEDS_AIR = entityTag("bleeds_air");
+	public static final Tag<EntityType<?>> BLEEDS_SULFUR = entityTag("bleeds_sulfur");
+	public static final Tag<EntityType<?>> BLEEDS_WOOD = entityTag("bleeds_wood");
+	public static final Tag<Item> DRAWS_BLOOD = ItemTags.createOptional(Compat.id(MOD_ID, "draws_blood"));
+
+	private static Tag<EntityType<?>> entityTag(String name) {
+		return EntityTypeTags.createOptional(Compat.id(MOD_ID, name));
+	}
+	*///? }
 
 	private static final Set<String> LOGGED_ONCE = ConcurrentHashMap.newKeySet();
 
-	/**
-	 * Logs a failure the first time it is seen and stays silent afterwards. This code runs on
-	 * every hit in the game, so an unguarded log of a recurring failure would itself become the
-	 * problem it is reporting.
-	 */
 	public static void logOnce(String message, Throwable error) {
 		if (LOGGED_ONCE.add(message)) {
 			LOGGER.error("[{}] {} (further occurrences suppressed)", MOD_ID, message, error);
 		}
 	}
 
+	//? if fabric && >=1.21.2 {
 	@Override
 	public void onInitialize() {
 		BetterMobParticlesConfig.load();
-
 		Compat.playC2S().register(ServerPresencePayload.TYPE, ServerPresencePayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ServerPresencePayload.TYPE, (payload, context) -> {
-			// Presence-only channel: never sent, advertised automatically via minecraft:register.
 		});
-
-		// The 1.21.1 node (MC 1.21-1.21.1) is built against Fabric API 0.102.0+1.21, which has no
-		// ServerLivingEntityEvents.AFTER_DAMAGE (see docs/port-notes.md); LivingEntityDamageMixin is a
-		// copy of Fabric's own 1.21.1 implementation of it and calls spawnWound directly there, so
-		// this registration is compiled out on that node.
-		//? if >=1.21.2 {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			try {
 				spawnWound(entity, source, damageTaken, blocked);
@@ -112,10 +207,6 @@ public class BetterMobParticlesMod implements ModInitializer {
 				logOnce("Failed to spawn wound particles", e);
 			}
 		});
-		//? }
-		// AFTER_DAMAGE is guarded by "if (!isDeadOrDying())" inside Fabric itself, so the killing
-		// blow - the one hit that most deserves particles - never reaches it. AFTER_DEATH is the
-		// other half of the same story.
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			try {
 				spawnWound(entity, source, 1.0F, false);
@@ -123,44 +214,318 @@ public class BetterMobParticlesMod implements ModInitializer {
 				logOnce("Failed to spawn wound particles on a killing blow", e);
 			}
 		});
-
 		LOGGER.info("Better Mob Particles initialized");
 	}
+	//? } else if fabric && >=1.21 {
+	/*@Override
+	public void onInitialize() {
+		BetterMobParticlesConfig.load();
+		Compat.playC2S().register(ServerPresencePayload.TYPE, ServerPresencePayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ServerPresencePayload.TYPE, (payload, context) -> {
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			try {
+				spawnWound(entity, source, 1.0F, false);
+			} catch (Exception e) {
+				logOnce("Failed to spawn wound particles on a killing blow", e);
+			}
+		});
+		LOGGER.info("Better Mob Particles initialized");
+	}
+	*///? } else if fabric && >=1.19.2 {
+	/*@Override
+	public void onInitialize() {
+		BetterMobParticlesConfig.load();
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			try {
+				spawnWound(entity, source, 1.0F, false);
+			} catch (Exception e) {
+				logOnce("Failed to spawn wound particles on a killing blow", e);
+			}
+		});
+		LOGGER.info("Better Mob Particles initialized");
+	}
+	*///? } else if fabric {
+	/*@Override
+	public void onInitialize() {
+		BetterMobParticlesConfig.load();
+		LOGGER.info("Better Mob Particles initialized");
+	}
+	*///? } else if forge && >=1.21.6 {
+	/*public BetterMobParticlesMod(FMLJavaModLoadingContext context) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(context.getModBusGroup());
+		LivingDamageEvent.BUS.addListener(BetterMobParticlesMod::onForgeDamage);
+		LivingDeathEvent.BUS.addListener(BetterMobParticlesMod::onForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initForge(context);
+		}
+		LOGGER.info("Better Mob Particles initialized (Forge)");
+	}
 
-	// Public (not private) so LivingEntityDamageMixin - a different package, only active on the
-	// 1.21.1 node - can call it as the AFTER_DAMAGE stand-in described above.
+	private static void onForgeDamage(LivingDamageEvent event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getAmount(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if forge && >=1.21 {
+	/*public BetterMobParticlesMod(FMLJavaModLoadingContext context) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(context.getModEventBus());
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDamage);
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initForge(context);
+		}
+		LOGGER.info("Better Mob Particles initialized (Forge)");
+	}
+
+	private static void onForgeDamage(LivingDamageEvent event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getAmount(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if forge && >=1.19.2 {
+	/*public BetterMobParticlesMod() {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDamage);
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initForgeLegacy(FMLJavaModLoadingContext.get().getModEventBus());
+		}
+		LOGGER.info("Better Mob Particles initialized (Forge)");
+	}
+
+	private static void onForgeDamage(LivingDamageEvent event) {
+		try {
+			LivingEntity entity = event.getEntity();
+			if (entity != null && !entity.isDeadOrDying()) {
+				spawnWound(entity, event.getSource(), event.getAmount(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onForgeDeath(LivingDeathEvent event) {
+		try {
+			LivingEntity entity = event.getEntity();
+			if (entity != null) {
+				spawnWound(entity, event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if forge {
+	/*public BetterMobParticlesMod() {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDamage);
+		MinecraftForge.EVENT_BUS.addListener(BetterMobParticlesMod::onForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initForgeLegacy(FMLJavaModLoadingContext.get().getModEventBus());
+		}
+		LOGGER.info("Better Mob Particles initialized (Forge)");
+	}
+
+	private static void onForgeDamage(LivingDamageEvent event) {
+		try {
+			LivingEntity entity = event.getEntityLiving();
+			if (entity != null && !entity.isDeadOrDying()) {
+				spawnWound(entity, event.getSource(), event.getAmount(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onForgeDeath(LivingDeathEvent event) {
+		try {
+			LivingEntity entity = event.getEntityLiving();
+			if (entity != null) {
+				spawnWound(entity, event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if neoforge && >=26.1 {
+	/*public BetterMobParticlesMod(IEventBus modBus, ModContainer modContainer) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(modBus);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDamage);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDeath);
+		if (FMLEnvironment.getDist() == Dist.CLIENT) {
+			BetterMobParticlesModClient.initNeoForge(modBus, modContainer);
+		}
+		LOGGER.info("Better Mob Particles initialized (NeoForge)");
+	}
+
+	private static void onNeoForgeDamage(LivingDamageEvent.Post event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getInflictedDamage(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onNeoForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if neoforge && >=1.21.9 {
+	/*public BetterMobParticlesMod(IEventBus modBus, ModContainer modContainer) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(modBus);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDamage);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDeath);
+		if (FMLEnvironment.getDist() == Dist.CLIENT) {
+			BetterMobParticlesModClient.initNeoForge(modBus, modContainer);
+		}
+		LOGGER.info("Better Mob Particles initialized (NeoForge)");
+	}
+
+	private static void onNeoForgeDamage(LivingDamageEvent.Post event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getNewDamage(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onNeoForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if neoforge && >=1.21 {
+	/*public BetterMobParticlesMod(IEventBus modBus, ModContainer modContainer) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(modBus);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDamage);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initNeoForge(modBus, modContainer);
+		}
+		LOGGER.info("Better Mob Particles initialized (NeoForge)");
+	}
+
+	private static void onNeoForgeDamage(LivingDamageEvent.Post event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getNewDamage(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onNeoForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? } else if neoforge {
+	/*public BetterMobParticlesMod(IEventBus modBus) {
+		BetterMobParticlesConfig.load();
+		PARTICLE_TYPES.register(modBus);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDamage);
+		NeoForge.EVENT_BUS.addListener(BetterMobParticlesMod::onNeoForgeDeath);
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			BetterMobParticlesModClient.initNeoForgeLegacy(modBus);
+		}
+		LOGGER.info("Better Mob Particles initialized (NeoForge)");
+	}
+
+	private static void onNeoForgeDamage(LivingDamageEvent event) {
+		try {
+			if (event.getEntity() != null && !event.getEntity().isDeadOrDying()) {
+				spawnWound(event.getEntity(), event.getSource(), event.getAmount(), false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles", e);
+		}
+	}
+
+	private static void onNeoForgeDeath(LivingDeathEvent event) {
+		try {
+			if (event.getEntity() != null) {
+				spawnWound(event.getEntity(), event.getSource(), 1.0F, false);
+			}
+		} catch (Exception e) {
+			logOnce("Failed to spawn wound particles on a killing blow", e);
+		}
+	}
+	*///? }
+
 	public static void spawnWound(LivingEntity target, DamageSource source, float damageTaken, boolean blocked) {
-		if (blocked || damageTaken <= 0.0F || !(target.level() instanceof ServerLevel level)) {
+		Level lvl = Compat.level(target);
+		if (blocked || damageTaken <= 0.0F || !(lvl instanceof ServerLevel)) {
 			return;
 		}
+		ServerLevel level = (ServerLevel) lvl;
 		BetterMobParticlesConfig config = BetterMobParticlesConfig.get();
 		if (!config.enabled) {
 			return;
 		}
 
-		// Fire, fall damage, drowning, magic and the like have no entity to derive a wound
-		// direction from - only a projectile or a direct attacker gives a sensible one.
 		Entity direct = source.getDirectEntity();
-		if (direct instanceof Projectile projectile) {
-			spawnFromProjectile(level, target, projectile);
-		} else if (direct instanceof LivingEntity attacker && attacker != target) {
-			spawnFromMelee(level, target, attacker, config);
+		if (direct instanceof Projectile) {
+			spawnFromProjectile(level, target, (Projectile) direct);
+		} else if (direct instanceof LivingEntity && direct != target) {
+			spawnFromMelee(level, target, (LivingEntity) direct, config);
 		}
 	}
 
-	/**
-	 * An arrow, a trident, or any modded projectile. A weapon is always "sharp" - no barehand
-	 * chance applies here.
-	 */
 	private static void spawnFromProjectile(ServerLevel level, LivingEntity target, Projectile projectile) {
-		// The exact impact point is gone by the time this event fires - vanilla discards it right
-		// after the hit, and this mod deliberately does not hook the projectile's own code, so it
-		// keeps working on plain vanilla arrows with nothing else installed. The projectile's own
-		// position, which lingers here for a tick after landing, is the closest approximation
-		// available without that hook.
 		Vec3 velocity = projectile.getDeltaMovement();
-		// Thrown back along the flight path rather than forward: the spray comes out of the
-		// wound, not out the far side of the target.
 		Vec3 direction = velocity.lengthSqr() > 1.0E-8 ? velocity.normalize().scale(-1.0) : new Vec3(0.0, 1.0, 0.0);
 		WoundParticles.spawn(level, target, projectile.position(), direction.add(0.0, 0.05, 0.0));
 	}
@@ -169,19 +534,15 @@ public class BetterMobParticlesMod implements ModInitializer {
 		if (!config.melee.enabled) {
 			return;
 		}
-		// A blade or a tool opens a wound every time; a fist, a block or a torch only sometimes,
-		// and less of one.
-		boolean sharp = attacker.getMainHandItem().is(DRAWS_BLOOD);
+		boolean sharp = Compat.isItem(attacker.getMainHandItem(), DRAWS_BLOOD);
 		float intensity = 1.0F;
 		if (!sharp) {
-			if (level.getRandom().nextFloat() >= config.melee.barehandChance) {
+			if (Compat.random(level).nextFloat() >= config.melee.barehandChance) {
 				return;
 			}
 			intensity = 0.4F;
 		}
 
-		// Melee has no exact impact point the way a projectile does, so the wound is placed on
-		// the side of the target facing the attacker, around chest height.
 		Vec3 toTarget = target.position().subtract(attacker.position());
 		Vec3 facing = new Vec3(toTarget.x, 0.0, toTarget.z);
 		Vec3 outward = facing.lengthSqr() > 1.0E-6 ? facing.normalize() : new Vec3(0.0, 0.0, 1.0);

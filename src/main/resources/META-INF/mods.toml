@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="${loader_range}"
+license="MIT"
+issueTrackerURL="https://github.com/Mixaold/BetterMobParticles/issues"
+
+[[mods]]
+modId="${id}"
+version="${version}"
+displayName="${name}"
+displayURL="https://github.com/Mixaold/BetterMobParticles"
+logoFile="assets/bettermobparticles/icon.png"
+authors="Mixaold"
+displayTest="IGNORE_ALL_VERSION"
+description='''Mobs and players throw off fitting particles when hurt - red blood for flesh, sparks for a blaze, air for a breeze, and more - from any weapon, arrow or fist.'''
+
+[[dependencies.${id}]]
+    modId="${loader_id}"
+    mandatory=true
+    versionRange="${loader_dep_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft}"
+    ordering="NONE"
+    side="BOTH"

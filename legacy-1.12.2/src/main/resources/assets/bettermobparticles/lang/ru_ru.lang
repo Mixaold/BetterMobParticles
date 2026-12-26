@@ -1,0 +1,7 @@
+bettermobparticles.config.title=Better Mob Particles
+bettermobparticles.config.enabled=Включено
+bettermobparticles.config.particleCount=Количество частиц
+bettermobparticles.config.lifetimeTicks=Сколько лежит (тиков)
+bettermobparticles.config.force=Сила выброса
+bettermobparticles.config.meleeEnabled=Частицы от ближнего боя
+bettermobparticles.config.barehandChance=Шанс без инструмента

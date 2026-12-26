@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "bettermobparticles",
+    "name": "Better Mob Particles",
+    "description": "Mobs and players throw off fitting particles when hurt - red blood for flesh, sparks for a blaze, crumbs for skeletons and golems, and more - from any weapon, arrow or fist.",
+    "version": "1.2.0",
+    "mcversion": "1.12.2",
+    "url": "https://github.com/Mixaold/BetterMobParticles",
+    "authorList": ["Mixaold"],
+    "logoFile": "assets/bettermobparticles/icon.png"
+  }
+]
