@@ -2,16 +2,15 @@
   <img src="media/banner.png" alt="Better Mob Particles — hit a mob, it throws off what it's made of" width="100%">
 </p>
 
+**[v1.2.0 · Download by Minecraft version / Скачать под свою версию](VERSIONS.md)** · [Install](#install) · [Установка](#установка) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/better-mob-particles)
+
 <p align="center">
-  <a href="https://modrinth.com/mod/better-mob-particles"><img src="media/btn-modrinth.png" alt="Download on Modrinth" height="51"></a>
   <a href="https://github.com/Mixaold/BetterMobParticles/issues"><img src="media/btn-issues.png" alt="Report a bug" height="51"></a>
   <a href="https://app.lava.top/en/mixaold1337?tabId=donate"><img src="media/btn-donate.png" alt="Donate" height="51"></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/loader-Fabric-dbd0b4?style=flat-square" alt="Fabric">
-  <img src="https://img.shields.io/badge/minecraft-1.21%E2%80%9326.4-e3262f?style=flat-square" alt="Minecraft 1.21–26.4">
-  <img src="https://img.shields.io/badge/side-client_or_both-1b1b20?style=flat-square" alt="Client-only or client and server">
+  <img src="https://img.shields.io/badge/loader-Fabric%20%7C%20Quilt%20%7C%20Forge%20%7C%20NeoForge-dbd0b4?style=flat-square" alt="Fabric, Quilt, Forge, NeoForge">
   <img src="https://img.shields.io/badge/license-MIT-e3262f?style=flat-square" alt="MIT">
 </p>
 
@@ -21,16 +20,16 @@
 
 ## About
 
-Hit a mob in vanilla and it flashes red for a moment. That's the whole feedback you get.
+A skeleton scatters bone chips, an iron golem throws sparks, and a ghast leaves a puff of ash. Blood from a hit lands on the ground and slowly fades.
 
-This mod makes hits look like hits. Whatever you hit throws off the stuff it's made of — blood from
-flesh, bone chips from skeletons, sparks from a blaze, ash from a ghast, a puff of air from a breeze.
-Blood flies out of the wound in the direction of the hit, falls, lands on the ground and slowly fades
-away.
+Weapons and projectiles trigger the effect on a hit. Bare fists cause smaller, occasional bursts. Blocking with a shield, taking a fall or catching fire produces no hit particles.
 
-Works with any weapon from any mod, plus plain vanilla arrows and your bare fists.
+**Install on your client** to see the effects, even on a server without the mod. Add it to the server to sync hits and use custom rules for mobs and weapons. On a Fabric server with the mod installed, players need it too.
 
-## What comes out of what
+In **Mod Menu → Better Mob Particles**, adjust the amount, spread and lifetime of particles or turn off melee effects.
+
+<details>
+<summary>Mob effects</summary>
 
 | Mob | What flies out |
 |---|---|
@@ -47,71 +46,31 @@ Works with any weapon from any mod, plus plain vanilla arrows and your bare fist
 | Creaking | Wood chips |
 | Armor stand, ender dragon, vex, allay, shulker, enderman | Nothing |
 
-## When it happens
-
-- **Arrow, trident or any projectile** — always
-- **Sword, axe, pickaxe, shovel, hoe, trident, mace** — always
-- **Bare fist, a block, a torch** — sometimes, and less of it
-
-Nothing comes out if the hit was blocked by a shield, or from fall damage, fire, drowning and poison —
-there is no wound to bleed from.
-
-## Settings
-
-**Mod Menu → Better Mob Particles → Settings.** How many particles, how long blood lies on the ground,
-how far it sprays, and whether melee hits count at all. Everything can be turned off.
+</details>
 
 ## Install
 
-Needs [Fabric API](https://modrinth.com/mod/fabric-api) and
-[Cloth Config](https://modrinth.com/mod/cloth-config). [Mod Menu](https://modrinth.com/mod/modmenu)
-is optional — it just adds the settings button.
+[Download one JAR](VERSIONS.md) for your Minecraft version and loader. Put it in `mods`.
 
-### Client vs Server
+- **Fabric** (1.16.5+): install [Fabric API](https://modrinth.com/mod/fabric-api). **Quilt** (1.18.2+): use the Fabric JAR and a compatible API version.
+- **Forge** (including 1.12.2): use the Forge JAR. **NeoForge**: use the Forge JAR on 1.20.1 and the NeoForge JAR from 1.20.4.
 
-- **Client + Server (or Singleplayer / LAN) — Full experience:** server-authoritative wound particles
-  synced to all players, with full support for custom server datapack tags (`bleeds_*`, `does_not_bleed`,
-  `draws_blood`) for modded mobs and custom weapons.
-- **Client only (Vanilla / Paper / Fabric server without the mod):** safe to join (never kicks, even on
-  modded Fabric servers without this mod). Automatically switches to client-side fallback using vanilla
-  damage-event packets: blood, bone chips, blaze embers, iron/copper sparks, slime, snowflakes, ghast ash,
-  breeze air, creaking wood, and sulfur all work locally on melee hits, projectiles and killing blows.
-  *Limitations without the server mod:* only visible to you (and other players with the mod), uses
-  built-in vanilla mob/weapon rules and your local client settings (server datapacks do not apply; modded
-  mobs default to red blood).
-- **Server only (vanilla client without the mod):** **not supported.** Because this mod registers a custom
-  `bettermobparticles:blood` particle type, if you install it on a Fabric server, players joining that
-  server must also install it on their client (otherwise Fabric Registry Sync rejects the connection).
-
-## Build
-
-```
-./gradlew build
-```
-
-The jar lands in `build/libs/`.
-
-## License
-
-[MIT](LICENSE).
+[Cloth Config](https://modrinth.com/mod/cloth-config) and [Mod Menu](https://modrinth.com/mod/modmenu) are optional. The mod includes a settings screen without Cloth Config.
 
 ---
 
-<p align="center"><a href="#about">English</a> · <b>Русский</b></p>
-
 ## Русский
 
-### О моде
+Ударь скелета — полетят осколки костей. От железного голема посыплются искры, а от гаста останется облачко пепла. Капли крови падают на землю и постепенно исчезают.
 
-Бьёшь моба в ванили — он на мгновение краснеет. Это вся обратная связь.
+Эффекты появляются от попаданий оружием и снарядами. От кулака частиц меньше, и появляются они не всегда. Если удар пришёлся в щит или моб пострадал от падения или огня, частиц не будет.
 
-Мод делает так, что удар выглядит ударом. Из того, по кому ты попал, вылетает то, из чего он сделан:
-кровь из плоти, костная крошка из скелета, искры из блейза, пепел из гаста, порыв воздуха из бриза.
-Кровь вылетает из раны по направлению удара, падает, ложится на землю и медленно тает.
+**Можно поставить только себе**, даже если на сервере мода нет. Установка на сервер добавляет синхронизацию попаданий и свои правила для мобов и оружия. Если мод стоит на Fabric-сервере, он нужен и игрокам.
 
-Работает с любым оружием из любого мода, а ещё с обычными стрелами и голыми кулаками.
+В **Mod Menu → Better Mob Particles** можно настроить количество частиц, их разлёт и время исчезновения или отключить эффекты ближнего боя.
 
-### Из кого что летит
+<details>
+<summary>Какие частицы появляются у разных мобов</summary>
 
 | Моб | Что вылетает |
 |---|---|
@@ -128,50 +87,23 @@ The jar lands in `build/libs/`.
 | Скрипун | Древесная крошка |
 | Стойка для брони, дракон Края, вредина, аллей, шалкер, эндермен | Ничего |
 
-### Когда это происходит
-
-- **Стрела, трезубец, любой снаряд** — всегда
-- **Меч, топор, кирка, лопата, мотыга, трезубец, булава** — всегда
-- **Кулак, блок, факел** — иногда и поменьше
-
-Ничего не вылетает, если удар заблокировали щитом, а также от падения, огня, утопления и яда — там
-нет раны.
-
-### Настройки
-
-**Mod Menu → Better Mob Particles → Настройки.** Сколько частиц, сколько кровь лежит на земле, как
-далеко разлетается и считаются ли удары в ближнем бою. Всё можно выключить.
+</details>
 
 ### Установка
 
-Нужны [Fabric API](https://modrinth.com/mod/fabric-api) и
-[Cloth Config](https://modrinth.com/mod/cloth-config). [Mod Menu](https://modrinth.com/mod/modmenu)
-по желанию — он только добавляет кнопку настроек.
+[Выбери один файл](VERSIONS.md) под свою версию Minecraft и загрузчик. Положи его в папку `mods`.
 
-### Клиент и сервер — как работает в разных вариантах
+- **Fabric** (с 1.16.5): нужен [Fabric API](https://modrinth.com/mod/fabric-api). **Quilt** (с 1.18.2): файл Fabric и совместимая версия API.
+- **Forge** (включая 1.12.2): файл Forge. **NeoForge**: на 1.20.1 берите файл Forge, с 1.20.4 — NeoForge.
 
-- **Клиент + Сервер (или Одиночная игра / LAN) — полный режим:** серверные частицы ранений синхронизируются
-  для всех игроков, работают кастомные серверные датапаки тегов (`bleeds_*`, `does_not_bleed`, `draws_blood`)
-  для модовых мобов и оружия.
-- **Только клиент (ванильный / Paper / Fabric-сервер без мода):** заходит спокойно и не кикает (даже на
-  модовые Fabric-серверы без этого мода). Автоматически включается локальная адаптация по ванильным пакетам
-  урона: кровь, кости, искры блейза и голема, медь, слизь, снежинки, пепел гаста, воздух бриза, древесина
-  скрипуна и сера работают локально при ударах в ближнем бою, снарядах и добиваниях. *Ограничения без
-  серверной части:* частицы видишь только ты (и игроки с этим модом), применяются встроенные правила для
-  ванильных мобов/оружия и локальный конфиг клиента (серверные датапаки не действуют, модовые мобы по
-  умолчанию кровоточат красным).
-- **Только сервер (клиент без мода):** **не поддерживается.** Мод регистрирует собственный тип частицы
-  `bettermobparticles:blood`, поэтому если поставить его на Fabric-сервер, он должен стоять и у клиентов —
-  иначе Fabric Registry Sync не пустит клиента без мода на сервер.
+[Cloth Config](https://modrinth.com/mod/cloth-config) и [Mod Menu](https://modrinth.com/mod/modmenu) необязательны. Без Cloth Config работает встроенный экран настроек.
 
-### Сборка
+---
 
-```
-./gradlew build
-```
+## Build
 
-Готовый jar появится в `build/libs/`.
+Example: `./gradlew :26.4-fabric:dist` copies the release JAR to `dist/`. See [targets](settings.gradle.kts) and [version ranges](stonecutter.properties.toml). Forge 1.12.2 has its own [build](legacy-1.12.2/build.gradle).
 
-### Лицензия
+[MIT](LICENSE)
 
-[MIT](LICENSE).
+All supported versions share `main`. [Forge 1.12.2](legacy-1.12.2/) builds separately. [Build targets](settings.gradle.kts) · [Version ranges](stonecutter.properties.toml)

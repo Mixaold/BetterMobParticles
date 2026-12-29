@@ -1,5 +1,7 @@
 # Port notes — Better Mob Particles, 1.21 … 1.21.11 + 26.2
 
+> Historical Fabric port. For current loader support and build targets, see the [README](../README.md) and [version matrix](../stonecutter.properties.toml).
+
 Stonecutter multiversion port from the single-version 26.2 codebase. All 8 nodes build clean,
 individually and together. This document is the record required by
 `MINECRAFT - TestRig\docs\porting-playbook.md` step 5: node → range, every version condition

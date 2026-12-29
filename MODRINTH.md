@@ -1,6 +1,10 @@
 # Better Mob Particles — для выкладки на Modrinth
 
+**v1.2.0 · 37 JAR в `dist/`.** Для каждого файла указывать его загрузчик и диапазон из [матрицы](stonecutter.properties.toml), а не весь диапазон проекта. [Релиз GitHub](https://github.com/Mixaold/BetterMobParticles/releases/tag/v1.2.0).
+
 ---
+
+Это шаблон для v1.2.0. [Выбор файла](VERSIONS.md) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/better-mob-particles). Указывай только загрузчики и версии фактически загруженных файлов.
 
 # ЧАСТЬ 1. Поля формы (не часть описания)
 
@@ -8,15 +12,15 @@
 |---|---|
 | **Name** | Better Mob Particles |
 | **Slug** | `better-mob-particles` |
-| **Summary** | Mobs throw off what they're made of when you hit them — blood, bone, sparks, ash. Any weapon, any mod. |
-| **Type / Loader** | Mod / Fabric |
-| **Game versions** | 1.21–26.4 |
+| **Summary** | Hit a skeleton and bone chips fly. Hit an iron golem and you get sparks. Works on your client, with optional server sync. |
+| **Type / Loaders** | Mod / Fabric, Quilt, Forge, NeoForge |
+| **Game versions** | 1.12.2–26.4.1 |
 | **Client side** | **Required** |
 | **Server side** | **Optional** (Works client-only on unmodded servers; if installed on server, clients must also have it) |
 | **License** | MIT |
 | **Categories** | Decoration, Mobs |
 
-**Зависимости:** Fabric API — Required · Cloth Config — Required · Mod Menu — Optional
+**Зависимости:** Fabric — Fabric API; Quilt — файл Fabric и совместимый API; Forge и NeoForge — без Fabric API. Для NeoForge 1.20.1 используется файл Forge, с 1.20.4 — NeoForge. Cloth Config и Mod Menu — Optional там, где доступны.
 
 **Ссылки в форме:** Source code — `https://github.com/Mixaold/BetterMobParticles`, Issue tracker — тот же адрес с `/issues`. Wiki и Discord — пусто. Donation — Lava.top (`https://app.lava.top/en/mixaold1337?tabId=donate`) через «Other».
 
@@ -31,114 +35,34 @@
 
 # ЧАСТЬ 2. Описание (English)
 
-## Better Mob Particles
+A skeleton scatters bone chips, an iron golem throws sparks, and a ghast leaves a puff of ash. Blood from a hit lands on the ground and slowly fades.
 
-Hit a mob in vanilla and it flashes red for a moment. That's the whole feedback you get.
+Weapons and projectiles trigger the effect on a hit. Bare fists cause smaller, occasional bursts. Blocking with a shield, taking a fall or catching fire produces no hit particles.
 
-This mod makes hits look like hits. Whatever you hit throws off the stuff it's made of — blood from
-flesh, bone chips from skeletons, sparks from a blaze, ash from a ghast, a puff of air from a
-breeze. Blood flies out of the wound in the direction of the hit, falls, lands on the ground and
-slowly fades away.
+**Install on your client** to see the effects, even on a server without the mod. Add it to the server to sync hits and use custom rules for mobs and weapons. On a Fabric server with the mod installed, players need it too.
 
-Works with any weapon from any mod, plus plain vanilla arrows and your bare fists.
+In **Mod Menu → Better Mob Particles**, adjust the amount, spread and lifetime of particles or turn off melee effects.
 
-### What comes out of what
+Download one JAR for your Minecraft version and loader. Put it in `mods`.
 
-| Mob | What flies out |
-|---|---|
-| Everything else, players included | Red blood |
-| Skeletons | Bone chips |
-| Blaze, magma cube, wither | Flame and lava embers |
-| Iron golem | Iron chips and sparks |
-| Copper golem | Copper chips |
-| Snow golem | Snowflakes |
-| Slime | Slime |
-| Ghast, happy ghast | White ash |
-| Breeze | A puff of air, straight up |
-| Sulfur cube | Sulfur |
-| Creaking | Wood chips |
-| Armor stand, ender dragon, vex, allay, shulker, enderman | Nothing |
+- **Fabric** (1.16.5+): install [Fabric API](https://modrinth.com/mod/fabric-api). **Quilt** (1.18.2+): use the Fabric JAR and a compatible API version.
+- **Forge** (including 1.12.2): use the Forge JAR. **NeoForge**: use the Forge JAR on 1.20.1 and the NeoForge JAR from 1.20.4.
 
-### When it happens
-
-* **Arrow, trident or any projectile** — always.
-* **Sword, axe, pickaxe, shovel, hoe, trident, mace** — always.
-* **Bare fist, a block, a torch** — sometimes, and less of it.
-
-Nothing comes out if the hit was blocked by a shield, or from fall damage, fire, drowning and
-poison — there is no wound to bleed from.
-
-### Settings
-
-**Mod Menu → Better Mob Particles → Settings.** How many particles, how long blood lies on the
-ground, how far it sprays, and whether melee hits count at all. Everything can be turned off.
-
-### Client vs Server
-
-* **Client + Server (or Singleplayer / LAN) — Full experience:** synced for all players, supports custom server datapack tags for modded mobs and weapons.
-* **Client only (Vanilla / Paper / Fabric server without this mod):** works automatically with zero kicks! All wound particles (blood, bone, fire, sparks, slime, snow, ash, air, wood, sulfur) spawn locally from vanilla damage events using your client config and built-in mob/weapon rules. *Limitations without the server mod:* only visible to you, server datapacks don't apply, modded mobs default to red blood.
-* **Server only (vanilla client without this mod):** not supported — if installed on a Fabric server, joining clients must also install the mod (custom `bettermobparticles:blood` particle registry entry).
-
-### Requires
-
-Fabric · Minecraft 1.21–26.4 · Fabric API · Cloth Config · Mod Menu (optional, for the settings button)
-
-MIT license — use it, fork it, put it in your modpack.
-
----
----
+[Cloth Config](https://modrinth.com/mod/cloth-config) and [Mod Menu](https://modrinth.com/mod/modmenu) are optional. The mod includes a settings screen without Cloth Config.
 
 # ЧАСТЬ 3. Описание (Русский)
 
-## Better Mob Particles
+Ударь скелета — полетят осколки костей. От железного голема посыплются искры, а от гаста останется облачко пепла. Капли крови падают на землю и постепенно исчезают.
 
-Бьёшь моба в ванили — он на мгновение краснеет. Это вся обратная связь.
+Эффекты появляются от попаданий оружием и снарядами. От кулака частиц меньше, и появляются они не всегда. Если удар пришёлся в щит или моб пострадал от падения или огня, частиц не будет.
 
-Мод делает так, что удар выглядит ударом. Из того, по кому ты попал, вылетает то, из чего он
-сделан: кровь из плоти, костная крошка из скелета, искры из блейза, пепел из гаста, порыв воздуха
-из бриза. Кровь вылетает из раны по направлению удара, падает, ложится на землю и медленно тает.
+**Можно поставить только себе**, даже если на сервере мода нет. Установка на сервер добавляет синхронизацию попаданий и свои правила для мобов и оружия. Если мод стоит на Fabric-сервере, он нужен и игрокам.
 
-Работает с любым оружием из любого мода, а ещё с обычными стрелами и голыми кулаками.
+В **Mod Menu → Better Mob Particles** можно настроить количество частиц, их разлёт и время исчезновения или отключить эффекты ближнего боя.
 
-### Из кого что летит
+Выбери один файл под свою версию Minecraft и загрузчик. Положи его в папку `mods`.
 
-| Моб | Что вылетает |
-|---|---|
-| Все остальные, включая игроков | Красная кровь |
-| Скелеты | Костная крошка |
-| Блейз, лавовый куб, иссушитель | Пламя и угольки лавы |
-| Железный голем | Крошка железа и искры |
-| Медный голем | Крошка меди |
-| Снежный голем | Снежинки |
-| Слизень | Слизь |
-| Гаст, дружелюбный гаст | Белый пепел |
-| Бриз | Порыв воздуха, вверх |
-| Серный куб | Сера |
-| Крипящий | Древесная крошка |
-| Стойка для брони, дракон Края, вредина, аллей, шалкер, эндермен | Ничего |
+- **Fabric** (с 1.16.5): нужен [Fabric API](https://modrinth.com/mod/fabric-api). **Quilt** (с 1.18.2): файл Fabric и совместимая версия API.
+- **Forge** (включая 1.12.2): файл Forge. **NeoForge**: на 1.20.1 берите файл Forge, с 1.20.4 — NeoForge.
 
-### Когда это происходит
-
-* **Стрела, трезубец, любой снаряд** — всегда.
-* **Меч, топор, кирка, лопата, мотыга, трезубец, булава** — всегда.
-* **Кулак, блок, факел** — иногда и поменьше.
-
-Ничего не вылетает, если удар заблокировали щитом, а также от падения, огня, утопления и яда —
-там нет раны.
-
-### Настройки
-
-**Mod Menu → Better Mob Particles → Настройки.** Сколько частиц, сколько кровь лежит на земле,
-как далеко разлетается и считаются ли удары в ближнем бою. Всё можно выключить.
-
-### Клиент и сервер — варианты установки
-
-* **Клиент + Сервер (или Одиночная игра / LAN) — полный режим:** синхронизируется для всех игроков, поддерживаются серверные датапаки тегов для модовых мобов и оружия.
-* **Только клиент (ванильный / Paper / Fabric-сервер без мода):** работает автоматически и не кикает! Все частицы ранений (кровь, кости, пламя, искры, слизь, снег, пепел, воздух, древесина, сера) спавнятся локально по ванильным пакетам урона с твоим конфигом и встроенными правилами. *Ограничения без серверной части:* видишь только ты, серверные датапаки не действуют, модовые мобы по умолчанию кровоточат красным.
-* **Только сервер (клиент без мода):** не поддерживается — если мод стоит на Fabric-сервере, его нужно поставить и на клиент (из-за кастомного типа частицы `bettermobparticles:blood` в реестре).
-
-### Требуется
-
-Fabric · Minecraft 1.21–26.4 · Fabric API · Cloth Config · Mod Menu (по желанию, ради кнопки настроек)
-
-Лицензия MIT — пользуйтесь, форкайте, кладите в сборки.
+[Cloth Config](https://modrinth.com/mod/cloth-config) и [Mod Menu](https://modrinth.com/mod/modmenu) необязательны. Без Cloth Config работает встроенный экран настроек.
